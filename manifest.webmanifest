@@ -1,17 +1,23 @@
 {
+  "id": "./",
   "name": "إذاعة وتلفزيون كسلا",
   "short_name": "إذاعة كسلا",
-  "description": "استمع إلى إذاعة وتلفزيون كسلا مباشرة من أي مكان.",
+  "description": "إذاعة كسلا في تجربة ويب سهلة التثبيت. استمع للبث المباشر وتابع البرامج والأخبار من أي جهاز.",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["standalone", "fullscreen"],
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
   "prefer_related_applications": false,
   "background_color": "#fffdfc",
-  "theme_color": "#c9273b",
+  "theme_color": "#152235",
+  "categories": ["entertainment", "music", "news"],
   "icons": [
-    { "src": "./icons/radio-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    { "src": "./icons/radio-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/radio-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/radio-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "./icons/radio-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ]
 }

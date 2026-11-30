@@ -1,9 +1,16 @@
-import { collection, doc, getDocs, getDoc, setDoc, deleteDoc } from 'firebase/firestore'
 import type { AppData, NewsItem, Program, SiteSettings } from '../data/models'
 import { DEFAULT_DATA } from '../data/defaultData'
-import { firebaseEnabled, firestore } from './firebase'
 
 const STORAGE_KEY = 'kassala-radio-data-v1'
+const firebaseConfig = {
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+}
+const firebaseConfigured = Object.values(firebaseConfig).every(Boolean)
 
 const readLocal = (): AppData => {
   try {
@@ -27,6 +34,10 @@ const readLocal = (): AppData => {
 const writeLocal = (data: AppData) => localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
 
 const readFirebase = async (): Promise<AppData> => {
+  const [{ collection, doc, getDocs, getDoc }, { firestore }] = await Promise.all([
+    import('firebase/firestore'),
+    import('./firebase'),
+  ])
   if (!firestore) return readLocal()
   const [settingsSnapshot, programsSnapshot, newsSnapshot] = await Promise.all([
     getDoc(doc(firestore, 'settings', 'site')),
@@ -40,10 +51,10 @@ const readFirebase = async (): Promise<AppData> => {
   }
 }
 
-export const dataMode = (): 'demo' | 'firebase' => firebaseEnabled ? 'firebase' : 'demo'
+export const dataMode = (): 'demo' | 'firebase' => firebaseConfigured ? 'firebase' : 'demo'
 
 export const loadData = async (): Promise<AppData> => {
-  if (firebaseEnabled) {
+  if (firebaseConfigured) {
     try { return await readFirebase() } catch (error) {
       console.warn('Firebase unavailable, using local demo data.', error)
     }
@@ -53,15 +64,24 @@ export const loadData = async (): Promise<AppData> => {
 
 export const persistData = async (data: AppData): Promise<void> => {
   writeLocal(data)
-  if (!firebaseEnabled || !firestore) return
-  const db = firestore
+  if (!firebaseConfigured) return
+  const [{ collection, doc, setDoc }, { firestore }] = await Promise.all([
+    import('firebase/firestore'),
+    import('./firebase'),
+  ])
+  if (!firestore) return
   await Promise.all([
-    setDoc(doc(db, 'settings', 'site'), data.settings),
-    ...data.programs.map((item) => setDoc(doc(db, 'programs', item.id), item)),
-    ...data.news.map((item) => setDoc(doc(db, 'news', item.id), item)),
+    setDoc(doc(firestore, 'settings', 'site'), data.settings),
+    ...data.programs.map((item) => setDoc(doc(firestore, 'programs', item.id), item)),
+    ...data.news.map((item) => setDoc(doc(firestore, 'news', item.id), item)),
   ])
 }
 
 export const removeFirestoreDocument = async (collectionName: 'programs' | 'news', id: string) => {
-  if (firebaseEnabled && firestore) await deleteDoc(doc(firestore, collectionName, id))
+  if (!firebaseConfigured) return
+  const [{ doc, deleteDoc }, { firestore }] = await Promise.all([
+    import('firebase/firestore'),
+    import('./firebase'),
+  ])
+  if (firestore) await deleteDoc(doc(firestore, collectionName, id))
 }

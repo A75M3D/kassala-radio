@@ -1,14 +1,63 @@
-import { ArrowLeft, CalendarDays, ChevronLeft, Clock3, Headphones, Mic2, Newspaper, Play, Sparkles } from 'lucide-react'
+import { ArrowLeft, CalendarDays, Clock3, Headphones, Mic2, Newspaper, Pause, Play, Radio, Sparkles, UserRound } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useApp } from '../app/AppContext'
-import { StatusPill } from '../components/Brand'
 
 export function HomePage() {
-  const { data, listenerName } = useApp()
+  const { data, listenerName, isPlaying } = useApp()
   const liveProgram = data.programs[0]
-  return <>
-    <section className="hero-section"><div className="container hero-grid"><div className="hero-copy"><div className="hero-kicker"><span className="live-dot" /> بث مباشر من كسلا <span>·</span> {listenerName ? `أهلًا ${listenerName}` : 'انضم إلى مجتمع المستمعين'}</div><h1>صوتٌ قريب،<br /><em>وحكايةٌ لا تغيب.</em></h1><p>{data.settings.tagline}. استمع إلى برامجنا، تابع أخبار المدينة، وابقَ على اتصال بصوت كسلا في كل وقت.</p><div className="hero-actions"><button className="button button--primary button--large" onClick={() => document.querySelector<HTMLButtonElement>('.player-play')?.click()}><Play size={18} fill="currentColor" /> استمع الآن</button><Link className="button button--ghost button--large" to="/programs">استكشف جدول اليوم <ArrowLeft size={17} /></Link></div><div className="hero-notes"><span><Sparkles size={15} /> تجربة استماع خفيفة</span><span><Headphones size={15} /> تعمل على الهاتف والكمبيوتر</span></div></div><div className="hero-visual"><div className="hero-visual__glow" /><div className="broadcast-card"><div className="broadcast-card__top"><StatusPill status={data.settings.streamStatus} /><span>FM / DIGITAL</span></div><div className="broadcast-orbit"><div className="orbit-ring orbit-ring--one" /><div className="orbit-ring orbit-ring--two" /><div className="orbit-core"><div className="orbit-bars">{Array.from({ length: 7 }, (_, index) => <i key={index} style={{ height: `${24 + (index % 4) * 10}px` }} />)}</div><span>KS</span></div></div><div className="broadcast-card__bottom"><div><small>الصوت الآن</small><strong>{liveProgram?.title ?? 'البث المباشر'}</strong></div><span className="broadcast-frequency">92.4<small> FM</small></span></div></div><div className="hero-visual__caption"><span className="caption-line" /> من قلب الشرق إلى العالم</div></div></div></section>
-    <section className="container quick-section"><div className="section-heading"><div><span className="eyebrow">الصوت الذي يجمعنا</span><h2>استمع، وتابع، وكن قريبًا</h2></div><span className="heading-mark">01 / 03</span></div><div className="quick-grid"><div className="quick-card quick-card--red"><div className="quick-card__icon"><Mic2 size={21} /></div><span className="eyebrow">البرنامج الآن</span><h3>{liveProgram?.title}</h3><p>{liveProgram?.topic}</p><span className="quick-card__meta"><Clock3 size={14} /> {liveProgram?.startTime} — {liveProgram?.endTime}</span><Link to="/programs" className="text-link">كل البرامج <ChevronLeft size={15} /></Link></div><div className="quick-card quick-card--blue"><div className="quick-card__icon"><CalendarDays size={21} /></div><span className="eyebrow">التالي على الجدول</span><h3>{data.programs[1]?.title}</h3><p>{data.programs[1]?.presenter} · {data.programs[1]?.topic}</p><span className="quick-card__meta"><Clock3 size={14} /> يبدأ {data.programs[1]?.startTime}</span><Link to="/programs" className="text-link">عرض الجدول <ChevronLeft size={15} /></Link></div><div className="quick-card quick-card--cream"><div className="quick-card__icon"><Newspaper size={21} /></div><span className="eyebrow">من غرفة الأخبار</span><h3>{data.news[0]?.title}</h3><p>{data.news[0]?.excerpt}</p><Link to="/news" className="text-link">اقرأ آخر الأخبار <ChevronLeft size={15} /></Link></div></div></section>
-    <section className="container schedule-preview"><div className="section-heading"><div><span className="eyebrow">لمحة من الجدول</span><h2>اليوم على إذاعة كسلا</h2></div><Link className="subtle-link" to="/programs">عرض الجدول كاملًا <ArrowLeft size={15} /></Link></div><div className="schedule-rail">{data.programs.slice(0, 4).map((program, index) => <article className={`schedule-item ${index === 0 ? 'schedule-item--active' : ''}`} key={program.id}><span className="schedule-item__time">{program.startTime}</span><span className="schedule-item__line" /><div><span className="schedule-item__tag">{index === 0 ? 'على الهواء' : program.topic}</span><h3>{program.title}</h3><p>{program.presenter}</p></div></article>)}</div></section>
-  </>
+  const nextProgram = data.programs[1]
+  const latestNews = data.news[0]
+
+  const togglePlayback = () => document.querySelector<HTMLButtonElement>('.player-play')?.click()
+
+  return <div className="app-page app-home">
+    <section className="app-home__welcome">
+      <div>
+        <span className="eyebrow"><Sparkles size={13} /> إذاعة وتلفزيون كسلا</span>
+        <h1>{listenerName ? `أهلًا ${listenerName}` : 'صوت كسلا، أينما كنت'}</h1>
+        <p>مساحتك اليومية للاستماع إلى المدينة ومتابعة حكاياتها.</p>
+      </div>
+      <span className="app-home__welcome-mark"><Radio size={20} /><b>KS</b></span>
+    </section>
+
+    <section className={`app-live-card ${isPlaying ? 'app-live-card--playing' : ''}`} aria-label="مشغل البث المباشر">
+      <div className="app-live-card__art" aria-hidden="true">
+        <span className="app-live-orbit app-live-orbit--one" />
+        <span className="app-live-orbit app-live-orbit--two" />
+        <div className="app-live-mark"><Radio size={27} /><div className={`app-live-wave ${isPlaying ? 'is-playing' : ''}`}>{[17, 28, 21, 36, 24, 31, 15].map((height, index) => <i key={index} style={{ height }} />)}</div></div>
+      </div>
+      <div className="app-live-card__content">
+        <span className="app-live-label"><i /> {isPlaying ? 'أنت تستمع الآن' : 'بث إذاعي من كسلا'}</span>
+        <h2>{liveProgram?.title ?? 'إذاعة وتلفزيون كسلا'}</h2>
+        <p>{liveProgram?.presenter ? `مع ${liveProgram.presenter}` : 'صوت كسلا يصل إليك أينما كنت'}</p>
+        <div className="app-live-card__meta"><span><Headphones size={15} /> بث مباشر</span><span>FM / DIGITAL</span></div>
+      </div>
+      <button className="app-live-play" type="button" onClick={togglePlayback} aria-label={isPlaying ? 'إيقاف البث' : 'استمع الآن'}>
+        {isPlaying ? <Pause size={21} fill="currentColor" /> : <Play size={21} fill="currentColor" />}
+        <span>{isPlaying ? 'إيقاف' : 'استمع الآن'}</span>
+      </button>
+    </section>
+
+    <section className="app-section app-section--programs">
+      <div className="app-section__heading"><div><span className="eyebrow">على جدول الإذاعة</span><h2>برامج تهمّك</h2></div><Link to="/programs" className="app-section__link">كل البرامج <ArrowLeft size={15} /></Link></div>
+      <div className="app-program-grid">
+        {[liveProgram, nextProgram].filter(Boolean).map((program, index) => <article className={`app-program-card ${index === 0 ? 'app-program-card--featured' : ''}`} key={program!.id}>
+          <div className="app-program-card__icon">{index === 0 ? <Mic2 size={19} /> : <CalendarDays size={19} />}</div>
+          <span className="eyebrow">{index === 0 ? 'على الهواء' : 'التالي على الجدول'}</span>
+          <h3>{program!.title}</h3>
+          <p>{program!.topic}</p>
+          <div className="app-program-card__footer"><span><Clock3 size={14} /> {program!.startTime} — {program!.endTime}</span><span><UserRound size={14} /> {program!.presenter}</span></div>
+        </article>)}
+      </div>
+    </section>
+
+    {latestNews && <section className="app-section app-section--news">
+      <div className="app-section__heading"><div><span className="eyebrow">من غرفة الأخبار</span><h2>آخر أخبار كسلا</h2></div><Link to="/news" className="app-section__link">كل الأخبار <ArrowLeft size={15} /></Link></div>
+      <Link to="/news" className="app-news-preview">
+        <span className="app-news-preview__icon"><Newspaper size={20} /></span>
+        <span className="app-news-preview__body"><small>{latestNews.category} · {latestNews.date}</small><strong>{latestNews.title}</strong><span>{latestNews.excerpt}</span></span>
+        <ArrowLeft size={17} className="app-news-preview__arrow" />
+      </Link>
+    </section>}
+  </div>
 }
