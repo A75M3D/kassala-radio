@@ -4,8 +4,6 @@ import { useApp } from '../app/AppContext'
 import { configureMediaSession, updateMediaSession } from '../lib/media'
 import type { Program } from '../data/models'
 
-const DEFAULT_WAVE = [34, 52, 24, 67, 42, 78, 31, 58, 39, 72, 27, 48, 62, 36, 55, 30, 68, 44, 57, 35, 63, 29, 50, 40]
-
 const getCurrentProgram = (programs: Program[], now = new Date()) => {
   const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
   const currentMinutes = now.getHours() * 60 + now.getMinutes()
@@ -45,7 +43,7 @@ export function MainPlayer() {
   const [volume, setVolume] = useState(0.85)
   const [muted, setMuted] = useState(false)
   const [error, setError] = useState(false)
-  const [wave, setWave] = useState(DEFAULT_WAVE)
+  const [audioLevel, setAudioLevel] = useState(0)
   const audioRef = useRef<HTMLAudioElement>(null)
   const analyserRef = useRef<AnalyserNode | null>(null)
   const audioContextRef = useRef<AudioContext | null>(null)
@@ -75,7 +73,8 @@ export function MainPlayer() {
       const values = new Uint8Array(analyser.frequencyBinCount)
       const tick = () => {
         analyser.getByteFrequencyData(values)
-        setWave(DEFAULT_WAVE.map((fallback, index) => Math.max(12, Math.min(92, Math.round((values[index % values.length] / 255) * 105) || fallback * 0.48))))
+        const average = values.reduce((total, value) => total + value, 0) / values.length
+        setAudioLevel(Math.min(1, average / 180))
         frameRef.current = window.requestAnimationFrame(tick)
       }
       if (frameRef.current === null) frameRef.current = window.requestAnimationFrame(tick)
@@ -87,7 +86,7 @@ export function MainPlayer() {
   const stopMeter = () => {
     if (frameRef.current !== null) window.cancelAnimationFrame(frameRef.current)
     frameRef.current = null
-    setWave(DEFAULT_WAVE)
+    setAudioLevel(0)
   }
 
   const play = () => {
@@ -135,9 +134,8 @@ export function MainPlayer() {
     <div className={`player-bar ${isPlaying ? 'player-bar--playing' : ''}`} aria-label="المشغل المصغّر">
       <div className="player-bar__inner">
         <div className="player-now" title={currentProgram ? `${currentProgram.title} — ${currentProgram.presenter}` : data.settings.stationName}><span className="player-now__icon"><RadioTower size={21} /></span><span><small>{currentProgram?.title ?? data.settings.stationName}</small><strong>{currentProgram?.presenter ? `مع ${currentProgram.presenter}` : (isPlaying ? 'أنت تستمع الآن' : 'البث المباشر')}</strong></span></div>
-        <div className="waveform waveform--live" aria-label={isPlaying ? 'موجة صوتية حية' : 'مؤشر البث'}>{wave.map((height, index) => <i key={index} style={{ '--i': index, '--h': `${height}%` } as CSSProperties} />)}</div>
         <div className="player-controls">
-          <span className={`player-play-orbit ${isPlaying ? 'player-play-orbit--active' : ''}`}><i aria-hidden="true" /><i aria-hidden="true" /><i aria-hidden="true" /><button className="player-play" onClick={isPlaying ? pause : play} aria-label={isPlaying ? 'إيقاف البث' : 'تشغيل البث'}>{isPlaying ? <Pause size={19} fill="currentColor" /> : <Play size={19} fill="currentColor" />}</button></span>
+          <span className={`player-play-orbit ${isPlaying ? 'player-play-orbit--active' : ''}`} style={{ '--audio-level': audioLevel } as CSSProperties}><i aria-hidden="true" /><i aria-hidden="true" /><i aria-hidden="true" /><button className="player-play" onClick={isPlaying ? pause : play} aria-label={isPlaying ? 'إيقاف البث' : 'تشغيل البث'}>{isPlaying ? <Pause size={19} fill="currentColor" /> : <Play size={19} fill="currentColor" />}</button></span>
           <div className="volume-control"><button className="icon-button" onClick={() => setMuted((value) => !value)} aria-label={muted ? 'إلغاء الكتم' : 'كتم الصوت'}>{muted || volume === 0 ? <VolumeX size={17} /> : <Volume2 size={17} />}</button><input aria-label="مستوى الصوت" type="range" min="0" max="1" step="0.05" value={muted ? 0 : volume} onChange={(event) => { setVolume(Number(event.target.value)); setMuted(false) }} /></div>
         </div>
       </div>
