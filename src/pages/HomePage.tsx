@@ -1,12 +1,16 @@
 import { ArrowLeft, CalendarDays, Clock3, Headphones, Mic2, Newspaper, Pause, Play, Radio, Sparkles, UserRound } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { WhatsAppIcon } from '../components/WhatsAppIcon'
 import { useApp } from '../app/AppContext'
+import { getWhatsAppHref } from '../lib/contactLinks'
 
 export function HomePage() {
   const { data, listenerName, isPlaying } = useApp()
-  const liveProgram = data.programs[0]
-  const nextProgram = data.programs[1]
-  const latestNews = data.news[0]
+  const publishedPrograms = data.programs.filter((program) => program.published)
+  const liveProgram = publishedPrograms[0]
+  const nextProgram = publishedPrograms[1]
+  const latestNews = data.news.find((item) => item.published)
+  const whatsappHref = getWhatsAppHref(data.settings.whatsapp)
 
   const togglePlayback = () => document.querySelector<HTMLButtonElement>('.player-play')?.click()
 
@@ -59,5 +63,13 @@ export function HomePage() {
         <ArrowLeft size={17} className="app-news-preview__arrow" />
       </Link>
     </section>}
+
+    <section className="app-contact-quick" aria-label="تواصل مع إذاعة كسلا">
+      <div className="app-contact-quick__copy"><WhatsAppIcon size={22} /><div><span className="eyebrow">نحن نسمعك</span><strong>تواصل مع إذاعة كسلا</strong><small>{data.settings.whatsapp || 'كل قنوات التواصل الرسمية'}</small></div></div>
+      <div className="app-contact-quick__actions">
+        {whatsappHref && <a href={whatsappHref} target="_blank" rel="noopener noreferrer">واتساب <ArrowLeft size={15} /></a>}
+        <Link to="/contact">جميع القنوات <ArrowLeft size={15} /></Link>
+      </div>
+    </section>
   </div>
 }

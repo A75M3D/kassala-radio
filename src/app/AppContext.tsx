@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { AppData, NewsItem, Program } from '../data/models'
-import { loadData, persistData, removeFirestoreDocument, dataMode } from '../lib/dataService'
+import { loadData, persistData, removeFirestoreDocument, dataMode, subscribeToSiteSettings } from '../lib/dataService'
 import { updateMediaSession } from '../lib/media'
 
 const LISTENER_KEY = 'kassala-radio-listener'
@@ -37,6 +37,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [])
 
   useEffect(() => { void refreshData() }, [refreshData])
+
+  useEffect(() => subscribeToSiteSettings((settings) => {
+    setData((current) => ({ ...current, settings }))
+  }), [])
 
   const setListenerName = useCallback((value: string) => {
     const cleaned = value.trim()

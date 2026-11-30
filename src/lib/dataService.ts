@@ -34,20 +34,49 @@ const readLocal = (): AppData => {
 const writeLocal = (data: AppData) => localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
 
 const readFirebase = async (): Promise<AppData> => {
-  const [{ collection, doc, getDocs, getDoc }, { firestore }] = await Promise.all([
+  const [{ collection, doc, getDocs, getDoc, query, where }, { firestore, firebaseAuth }] = await Promise.all([
     import('firebase/firestore'),
     import('./firebase'),
   ])
   if (!firestore) return readLocal()
+
+  const readContent = async (collectionName: 'programs' | 'news') => {
+    const contentRef = collection(firestore, collectionName)
+    if (firebaseAuth?.currentUser) {
+      try {
+        return await getDocs(contentRef)
+      } catch {
+        // Non-admin authenticated users still receive public, published records.
+      }
+    }
+    return getDocs(query(contentRef, where('published', '==', true)))
+  }
+
   const [settingsSnapshot, programsSnapshot, newsSnapshot] = await Promise.all([
     getDoc(doc(firestore, 'settings', 'site')),
-    getDocs(collection(firestore, 'programs')),
-    getDocs(collection(firestore, 'news')),
+    readContent('programs'),
+    readContent('news'),
   ])
   return {
     settings: { ...DEFAULT_DATA.settings, ...(settingsSnapshot.data() as Partial<SiteSettings> | undefined) },
     programs: programsSnapshot.docs.length ? programsSnapshot.docs.map((item) => item.data() as Program) : DEFAULT_DATA.programs,
     news: newsSnapshot.docs.length ? newsSnapshot.docs.map((item) => item.data() as NewsItem) : DEFAULT_DATA.news,
+  }
+}
+
+export const subscribeToSiteSettings = (onSettings: (settings: SiteSettings) => void): (() => void) => {
+  if (!firebaseConfigured) return () => undefined
+  let cancelled = false
+  let unsubscribe: (() => void) | undefined
+  void Promise.all([import('firebase/firestore'), import('./firebase')]).then(([{ doc, onSnapshot }, { firestore }]) => {
+    if (cancelled || !firestore) return
+    unsubscribe = onSnapshot(doc(firestore, 'settings', 'site'), (snapshot) => {
+      if (snapshot.exists()) onSettings({ ...DEFAULT_DATA.settings, ...(snapshot.data() as Partial<SiteSettings>) })
+    }, (error) => console.warn('Live site settings sync failed.', error))
+  }).catch((error) => console.warn('Could not start live site settings sync.', error))
+  return () => {
+    cancelled = true
+    unsubscribe?.()
   }
 }
 

@@ -33,4 +33,6 @@ pnpm build:pages
 
 يعمل التطبيق ببيانات تجريبية محلية عند غياب إعدادات Firebase. انسخ `.env.example` إلى `.env` عند تجهيز مشروع Firebase؛ لا تضع أسرار الإدارة أو كلمات المرور داخل المستودع.
 
+حتى تتصل نسخة GitHub Pages بـFirestore، أضف متغيرات Firebase الستة (`VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`) إلى **Settings → Secrets and variables → Actions → Variables** في المستودع. يقرأها Workflow وقت البناء (ويمكن وضعها في Secrets إن لزم). إعدادات Firebase الخاصة بواجهة الويب تُضمَّن في الحزمة الأمامية؛ لا تضع بيانات دخول الإدارة أو مفاتيح الخدمة السرية فيها.
+
 اسم المستمع الذي يُدخله المستخدم لحفظ تجربة الترحيب يُحفظ في تخزين المتصفح على جهازه. تُخزَّن ملفات واجهة التطبيق والأيقونات فقط لاستخدامها دون اتصال؛ لا تُخزَّن ملفات الصوت أو رابط البث في الكاش. قد يستهلك الاستماع بيانات الهاتف بحسب مزود الاتصال.
