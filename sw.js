@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kassala-radio-shell-v3'
+const CACHE_NAME = 'kassala-radio-shell-v4'
 const APP_ROOT = new URL('./', self.registration.scope).toString()
 const SHELL = [
   APP_ROOT,
