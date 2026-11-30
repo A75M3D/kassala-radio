@@ -1,0 +1,15 @@
+{
+  "name": "إذاعة وتلفزيون كسلا",
+  "short_name": "إذاعة كسلا",
+  "description": "استمع إلى إذاعة وتلفزيون كسلا مباشرة من أي مكان.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fffdfc",
+  "theme_color": "#c9273b",
+  "icons": [
+    { "src": "/icons/radio-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

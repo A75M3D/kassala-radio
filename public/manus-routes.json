@@ -1,0 +1,10 @@
+{
+  "routes": [
+    { "path": "/", "title": "الرئيسية" },
+    { "path": "/programs", "title": "البرامج" },
+    { "path": "/news", "title": "الأخبار" },
+    { "path": "/about", "title": "عن الإذاعة" },
+    { "path": "/contact", "title": "تواصل معنا" },
+    { "path": "/admin", "title": "لوحة الإدارة" }
+  ]
+}

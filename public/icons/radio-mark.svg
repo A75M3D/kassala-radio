@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="إذاعة كسلا">
+  <defs>
+    <linearGradient id="g" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#e24356"/><stop offset="1" stop-color="#94152c"/></linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="72" fill="#fffdfc"/>
+  <circle cx="128" cy="128" r="82" fill="url(#g)"/>
+  <path d="M92 154a51 51 0 0 1 0-52M164 102a51 51 0 0 1 0 52M111 166a28 28 0 0 1 0-76M145 90a28 28 0 0 1 0 76" fill="none" stroke="#fffdfc" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="128" cy="128" r="10" fill="#fffdfc"/>
+</svg>
