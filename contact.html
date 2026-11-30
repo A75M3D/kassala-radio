@@ -28,6 +28,8 @@
       <article class="card"><span class="icon">✉</span><span>البريد الإلكتروني</span><strong dir="ltr" id="emailValue"></strong><a id="emailLink">أرسل بريدًا ←</a></article>
       <article class="card"><span class="icon">◌</span><span>واتساب</span><strong dir="ltr" id="whatsappValue"></strong><a id="whatsappLink" target="_blank" rel="noopener noreferrer">راسلنا مباشرة ←</a></article>
       <article class="card"><span class="icon">⌖</span><span>الموقع</span><strong id="locationValue"></strong><a id="locationLink" target="_blank" rel="noopener noreferrer">افتح الخريطة ←</a></article>
+      <article class="card"><span class="icon">f</span><span>Facebook</span><strong id="facebookValue"></strong><a id="facebookLink" target="_blank" rel="noopener noreferrer">تابعنا على Facebook ←</a></article>
+      <article class="card"><span class="icon">▶</span><span>YouTube</span><strong id="youtubeValue"></strong><a id="youtubeLink" target="_blank" rel="noopener noreferrer">شاهدنا على YouTube ←</a></article>
     </section>
     <footer><span>© <span id="year"></span> إذاعة وتلفزيون كسلا</span><span>صفحة تواصل ثابتة — contact.html</span></footer>
   </main>
@@ -37,7 +39,9 @@
       phone: '+249 91 000 0000',
       email: 'hello@kassala.radio',
       whatsapp: '+249 91 000 0000',
-      location: 'كسلا، السودان'
+      location: 'كسلا، السودان',
+      facebook: 'https://facebook.com/kassalaradio',
+      youtube: 'https://youtube.com/@kassalaradio'
     };
     const digits = CONTACT.whatsapp.replace(/\D/g, '');
     document.getElementById('phoneValue').textContent = CONTACT.phone;
@@ -48,6 +52,10 @@
     document.getElementById('whatsappLink').href = 'https://wa.me/' + digits;
     document.getElementById('locationValue').textContent = CONTACT.location;
     document.getElementById('locationLink').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(CONTACT.location);
+    document.getElementById('facebookValue').textContent = CONTACT.facebook.replace(/^https?:\/\//, '');
+    document.getElementById('facebookLink').href = CONTACT.facebook;
+    document.getElementById('youtubeValue').textContent = CONTACT.youtube.replace(/^https?:\/\//, '');
+    document.getElementById('youtubeLink').href = CONTACT.youtube;
     document.getElementById('year').textContent = new Date().getFullYear();
   </script>
 </body>

@@ -2,20 +2,17 @@ import { CalendarDays, Clock3, Mic2, Play, UserRound } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useApp } from '../app/AppContext'
 import { StatusPill } from '../components/Brand'
-import { WhatsAppIcon } from '../components/WhatsAppIcon'
-import { getWhatsAppHref } from '../lib/contactLinks'
 
 export function ProgramsPage() {
   const { data } = useApp()
   const programs = data.programs.filter((program) => program.published)
-  const whatsappHref = getWhatsAppHref(data.settings.whatsapp)
 
   return <div className="container page-container">
     <section className="page-intro"><div><span className="eyebrow">الجدول الإذاعي</span><h1>برامجنا، <em>موعدك اليومي</em></h1><p>اختَر ما يناسبك، واعرف من يرافقك على الهواء ومتى يبدأ البرنامج.</p></div><StatusPill status={data.settings.streamStatus} /></section>
     <div className="programs-layout">
       <aside className="programs-aside">
         <div className="aside-card"><CalendarDays size={22} /><strong>اليوم في كسلا</strong><span>30 نوفمبر 2026</span><small>يتغير الجدول باستمرار، تابع هذه الصفحة لمعرفة آخر التحديثات.</small></div>
-        <div className="aside-card aside-card--dark"><Mic2 size={21} /><strong>هل لديك اقتراح؟</strong><span>صوتك يهمنا</span>{whatsappHref ? <a href={whatsappHref} target="_blank" rel="noopener noreferrer"><WhatsAppIcon size={17} /> أرسل رسالة عبر واتساب</a> : <Link to="/contact">تواصل معنا ←</Link>}</div>
+        <div className="aside-card aside-card--dark"><Mic2 size={21} /><strong>هل لديك اقتراح؟</strong><span>صوتك يهمنا</span><Link to="/contact">تواصل معنا ←</Link></div>
       </aside>
       <div className="program-list">
         {programs.map((program, index) => <article className={`program-card ${index === 0 ? 'program-card--now' : ''}`} key={program.id}>

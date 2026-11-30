@@ -6,29 +6,20 @@ service cloud.firestore {
         (request.auth.token.admin == true || exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
     }
 
-    match /settings/{document} {
+    // الإعدادات العامة للمحطة والبث فقط؛ بيانات التواصل ليست هنا.
+    match /settings/site {
       allow read: if true;
       allow write: if isAdmin();
     }
-    match /programs/{document} {
+
+    match /programs/{programId} {
       allow read: if resource.data.published == true || isAdmin();
       allow create, update, delete: if isAdmin();
     }
-    match /news/{document} {
+
+    match /news/{newsId} {
       allow read: if resource.data.published == true || isAdmin();
       allow create, update, delete: if isAdmin();
-    }
-    match /admins/{uid} {
-      allow read: if isAdmin() && request.auth.uid == uid;
-      allow write: if false;
-    }
-    match /social_links/{document} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-    match /schedules/{document} {
-      allow read: if true;
-      allow write: if isAdmin();
     }
   }
 }

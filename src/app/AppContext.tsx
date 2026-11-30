@@ -24,7 +24,7 @@ type AppContextValue = {
 const AppContext = createContext<AppContextValue | null>(null)
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  const [data, setData] = useState<AppData>({ settings: { stationName: '', tagline: '', description: '', logoUrl: '', streamUrl: '', streamStatus: 'offline', phone: '', email: '', location: '', whatsapp: '', facebook: '', youtube: '' }, programs: [], news: [] })
+  const [data, setData] = useState<AppData>({ settings: { stationName: '', tagline: '', description: '', logoUrl: '', streamUrl: '', streamStatus: 'offline' }, programs: [], news: [] })
   const [loading, setLoading] = useState(true)
   const [listenerName, setListenerNameState] = useState(() => localStorage.getItem(LISTENER_KEY) ?? '')
   const [isPlaying, setIsPlayingState] = useState(false)

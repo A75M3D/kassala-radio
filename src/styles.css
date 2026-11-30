@@ -633,3 +633,18 @@ button { border: 0; cursor: pointer; }
   .app-live-play, .app-tab, .player-play, .pwa-install-button { min-height: 44px; }
   .app-live-play { min-height: 46px; }
 }
+
+/* Circular live-audio waves around the mini-player control */
+.player-play-orbit { position: relative; width: 72px; height: 72px; display: grid; place-items: center; flex: 0 0 72px; }
+.player-play-orbit > i { position: absolute; inset: 12px; border: 1px solid rgba(201,39,59,.18); border-radius: 50%; transform: scale(.86); opacity: .5; pointer-events: none; }
+.player-play-orbit > i:nth-child(2) { inset: 7px; opacity: .28; }
+.player-play-orbit > i:nth-child(3) { inset: 2px; opacity: .16; }
+.player-play-orbit .player-play { position: relative; z-index: 2; }
+.player-play-orbit--active > i { border-color: rgba(201,39,59,.5); animation: audio-ripple 2.25s cubic-bezier(.2,.65,.3,1) infinite; }
+.player-play-orbit--active > i:nth-child(2) { animation-delay: .55s; }
+.player-play-orbit--active > i:nth-child(3) { animation-delay: 1.1s; }
+.player-play-orbit--active .player-play { animation: player-core-pulse 1.45s ease-in-out infinite; box-shadow: 0 0 0 5px rgba(201,39,59,.08), 0 8px 20px rgba(201,39,59,.3); }
+@keyframes audio-ripple { 0% { transform: scale(.72); opacity: .58; } 72%, 100% { transform: scale(1.22); opacity: 0; } }
+@keyframes player-core-pulse { 0%, 100% { box-shadow: 0 0 0 4px rgba(201,39,59,.07), 0 8px 15px rgba(201,39,59,.24); } 50% { box-shadow: 0 0 0 8px rgba(201,39,59,.13), 0 10px 23px rgba(201,39,59,.34); } }
+@media (max-width: 680px) { .player-play-orbit { width: 63px; height: 63px; flex-basis: 63px; } .player-play-orbit > i { inset: 10px; } .player-play-orbit > i:nth-child(2) { inset: 6px; } .player-play-orbit > i:nth-child(3) { inset: 2px; } }
+@media (prefers-reduced-motion: reduce) { .player-play-orbit--active > i, .player-play-orbit--active .player-play { animation: none !important; } }

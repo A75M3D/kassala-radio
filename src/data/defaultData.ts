@@ -8,12 +8,6 @@ export const DEFAULT_DATA: AppData = {
     logoUrl: '/icons/radio-mark.svg',
     streamUrl: 'http://morcast.caster.fm:17124/MkNVe',
     streamStatus: 'offline',
-    phone: '+249 91 000 0000',
-    email: 'hello@kassala.radio',
-    location: 'كسلا، السودان',
-    whatsapp: '+249 91 000 0000',
-    facebook: 'https://facebook.com/kassalaradio',
-    youtube: 'https://youtube.com/@kassalaradio',
   },
   programs: [
     {

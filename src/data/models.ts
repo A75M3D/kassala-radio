@@ -7,12 +7,6 @@ export type SiteSettings = {
   logoUrl: string
   streamUrl: string
   streamStatus: BroadcastStatus
-  phone: string
-  email: string
-  location: string
-  whatsapp: string
-  facebook: string
-  youtube: string
 }
 
 export type Program = {

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { AlertCircle, BarChart3, Check, Cloud, ExternalLink, ImagePlus, Link2, LogIn, LogOut, Pencil, Plus, Radio, Save, Settings2, Trash2, Upload, X } from 'lucide-react'
+import { AlertCircle, BarChart3, Check, Cloud, ExternalLink, ImagePlus, LogIn, LogOut, Pencil, Plus, Radio, Save, Settings2, Trash2, Upload, X } from 'lucide-react'
 import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth'
 import { useApp } from '../app/AppContext'
 import type { NewsItem, Program, SiteSettings } from '../data/models'
@@ -51,7 +51,7 @@ export function AdminPage() {
 
   return <div className="admin-page"><div className="container admin-container"><header className="admin-topbar"><div><span className="eyebrow">KASSALA / ADMIN</span><h1>استوديو الإدارة</h1></div><div className="admin-topbar__actions"><span className={`mode-label mode-label--${dataMode}`}><span />{dataMode === 'firebase' ? 'Firebase متصل' : 'بيانات تجريبية'}</span><button className="button button--soft" onClick={logout}><LogOut size={16} /> خروج</button></div></header><div className="admin-layout"><aside className="admin-sidebar"><button className={activeTab === 'overview' ? 'admin-nav admin-nav--active' : 'admin-nav'} onClick={() => setActiveTab('overview')}><BarChart3 size={17} /> نظرة عامة</button><button className={activeTab === 'broadcast' ? 'admin-nav admin-nav--active' : 'admin-nav'} onClick={() => setActiveTab('broadcast')}><Radio size={17} /> إعدادات البث</button><button className={activeTab === 'programs' ? 'admin-nav admin-nav--active' : 'admin-nav'} onClick={() => setActiveTab('programs')}><Settings2 size={17} /> البرامج والجدول</button><button className={activeTab === 'news' ? 'admin-nav admin-nav--active' : 'admin-nav'} onClick={() => setActiveTab('news')}><Cloud size={17} /> الأخبار</button><a className="admin-nav admin-nav--back" href={import.meta.env.BASE_URL}><ExternalLink size={17} /> فتح الموقع</a></aside><main className="admin-main">
 {activeTab === 'overview' && <Overview onNavigate={setActiveTab} />}
-{activeTab === 'broadcast' && <BroadcastSettings data={data.settings} firebaseConfigured={dataMode === 'firebase'} onSaved={async (settings) => { await updateData({ ...data, settings }); setSaved(true); window.setTimeout(() => setSaved(false), 2200) }} saved={saved} />}
+    {activeTab === 'broadcast' && <BroadcastSettings data={data.settings} onSaved={async (settings) => { await updateData({ ...data, settings }); setSaved(true); window.setTimeout(() => setSaved(false), 2200) }} saved={saved} />}
 {activeTab === 'programs' && <ContentManager title="البرامج والجدول" count={data.programs.length} type="program" items={data.programs} onAdd={() => setProgramDraft({ ...blankProgram, id: `program-${Date.now()}` })} onEdit={(item) => setProgramDraft(item)} onDelete={deleteProgram} />}
 {activeTab === 'news' && <ContentManager title="الأخبار" count={data.news.length} type="news" items={data.news} onAdd={() => setNewsDraft({ ...blankNews, id: `news-${Date.now()}` })} onEdit={(item) => setNewsDraft(item)} onDelete={deleteNews} />}
 </main></div></div>{programDraft && <ProgramEditor value={programDraft} onClose={() => setProgramDraft(null)} onSave={async (item) => { await saveProgram(item); setProgramDraft(null) }} />}{newsDraft && <NewsEditor value={newsDraft} onClose={() => setNewsDraft(null)} onSave={async (item) => { await saveNews(item); setNewsDraft(null) }} />}</div>
@@ -59,14 +59,14 @@ export function AdminPage() {
 
 function Overview({ onNavigate }: { onNavigate: (tab: 'broadcast' | 'programs' | 'news') => void }) { const { data, dataMode } = useApp(); return <><div className="admin-welcome"><div><span className="eyebrow">صباح الخير، فريق كسلا</span><h2>كل شيء تحت السيطرة.</h2><p>من هنا تحدّث البث، الجدول والمحتوى في دقائق.</p></div><div className="admin-welcome__signal"><span className="signal-dot" /><strong>{data.settings.streamStatus === 'live' ? 'البث مباشر' : 'البث متوقف'}</strong><small>{data.settings.streamUrl}</small></div></div><div className="stats-grid"><div className="stat-card"><span>حالة البث</span><strong>{data.settings.streamStatus === 'live' ? 'LIVE' : 'OFF'}</strong><small>يتم التحكم في الرابط أدناه</small></div><div className="stat-card"><span>البرامج المنشورة</span><strong>{data.programs.filter((item) => item.published).length}</strong><small>من أصل {data.programs.length} برامج</small></div><div className="stat-card"><span>الأخبار المنشورة</span><strong>{data.news.filter((item) => item.published).length}</strong><small>من أصل {data.news.length} أخبار</small></div><div className="stat-card"><span>مصدر البيانات</span><strong>{dataMode === 'firebase' ? 'FIREBASE' : 'DEMO'}</strong><small>{dataMode === 'firebase' ? 'متصل بـ Firestore' : 'محفوظ على هذا الجهاز'}</small></div></div><div className="admin-shortcuts"><button onClick={() => onNavigate('broadcast')}><Radio size={19} /><span><strong>تحديث رابط البث</strong><small>غيّر الرابط أو حالة LIVE</small></span><span>←</span></button><button onClick={() => onNavigate('programs')}><Settings2 size={19} /><span><strong>إضافة برنامج</strong><small>موعد، مقدم، موضوع وصورة</small></span><span>←</span></button><button onClick={() => onNavigate('news')}><Cloud size={19} /><span><strong>نشر خبر</strong><small>شارك آخر أخبار الإذاعة</small></span><span>←</span></button></div></> }
 
-function BroadcastSettings({ data, onSaved, saved, firebaseConfigured }: { data: SiteSettings; onSaved: (settings: SiteSettings) => Promise<void>; saved: boolean; firebaseConfigured: boolean }) {
+function BroadcastSettings({ data, onSaved, saved }: { data: SiteSettings; onSaved: (settings: SiteSettings) => Promise<void>; saved: boolean }) {
   const [draft, setDraft] = useState(data)
   useEffect(() => setDraft(data), [data])
   const change = (key: keyof SiteSettings, value: string) => setDraft((current) => ({ ...current, [key]: value }))
 
   return <section className="admin-section">
     <div className="admin-section__heading">
-      <div><span className="eyebrow">البث والهوية</span><h2>إعدادات الموقع والبث</h2><p>تُحفظ بيانات التواصل في إعدادات الموقع وتظهر للزوار بعد تحديثها.</p></div>
+      <div><span className="eyebrow">البث والهوية</span><h2>إعدادات الموقع والبث</h2><p>هذه الصفحة تحفظ إعدادات المحطة والبث العامة فقط. بيانات التواصل ثابتة في contact.html.</p></div>
       {saved && <span className="saved-toast"><Check size={16} /> تم الحفظ</span>}
     </div>
     <div className="settings-panel">
@@ -81,17 +81,7 @@ function BroadcastSettings({ data, onSaved, saved, firebaseConfigured }: { data:
         <label>العبارة التعريفية<input value={draft.tagline} onChange={(event) => change('tagline', event.target.value)} /></label>
         <label className="form-span-2">النبذة التعريفية<textarea rows={3} value={draft.description} onChange={(event) => change('description', event.target.value)} /></label>
       </div>
-      <div className="form-section-title"><Link2 size={18} /><span>بيانات التواصل العامة</span></div>
-      <p className="contact-sync-hint">عدّل القنوات الرسمية هنا؛ تُحفظ في Firestore وتظهر تلقائياً للجمهور وعلى الأجهزة الأخرى عند تفعيل Firebase.</p>
-      {!firebaseConfigured && <div className="contact-sync-warning"><AlertCircle size={17} /><span>Firebase غير مهيأ في هذه النسخة؛ الحفظ محلي على هذا الجهاز فقط. أضف متغيرات Firebase الستة إلى GitHub Actions لتفعيل المزامنة العامة.</span></div>}
-      <div className="form-grid">
-        <label>رقم الهاتف<input type="tel" inputMode="tel" value={draft.phone} onChange={(event) => change('phone', event.target.value)} placeholder="+249 ..." dir="ltr" /></label>
-        <label>البريد الإلكتروني<input type="email" value={draft.email} onChange={(event) => change('email', event.target.value)} placeholder="name@example.com" dir="ltr" /></label>
-        <label>واتساب (رقم دولي أو رابط)<input value={draft.whatsapp} onChange={(event) => change('whatsapp', event.target.value)} placeholder="+249 ... أو https://wa.me/..." dir="ltr" /></label>
-        <label>الموقع<input value={draft.location} onChange={(event) => change('location', event.target.value)} placeholder="المدينة / العنوان" /></label>
-        <label>رابط Facebook<input value={draft.facebook} onChange={(event) => change('facebook', event.target.value)} placeholder="https://facebook.com/..." dir="ltr" /></label>
-        <label>رابط YouTube<input value={draft.youtube} onChange={(event) => change('youtube', event.target.value)} placeholder="https://youtube.com/..." dir="ltr" /></label>
-      </div>
+      <div className="admin-info-callout"><AlertCircle size={18} /><div><strong>بيانات التواصل ثابتة</strong><p>لتعديل الهاتف أو البريد أو واتساب أو الموقع أو الروابط الاجتماعية، عدّل كائن CONTACT داخل contact.html فقط. لن تُحفظ هذه البيانات في Firestore.</p></div></div>
       <div className="form-actions"><button className="button button--primary" onClick={() => onSaved(draft)}><Save size={16} /> حفظ الإعدادات</button></div>
     </div>
     <div className="admin-info-callout"><AlertCircle size={18} /><div><strong>تنبيه مهم حول البث</strong><p>إيقاف هذا الزر يغيّر حالة العرض في الموقع ويوقف المشغل للمستمعين الجدد فقط. الإيقاف الفعلي للبث العام يتم من برنامج الإرسال أو لوحة Caster.fm.</p></div></div>
