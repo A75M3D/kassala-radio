@@ -4,14 +4,14 @@
   "description": "استمع إلى إذاعة وتلفزيون كسلا مباشرة من أي مكان.",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "display_override": ["standalone", "fullscreen"],
   "prefer_related_applications": false,
   "background_color": "#fffdfc",
   "theme_color": "#c9273b",
   "icons": [
-    { "src": "/icons/radio-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    { "src": "./icons/radio-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
   ]
 }

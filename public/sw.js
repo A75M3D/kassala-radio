@@ -1,5 +1,6 @@
-const CACHE_NAME = 'kassala-radio-shell-v1'
-const APP_SHELL = ['/', '/manifest.webmanifest', '/icons/radio-mark.svg']
+const CACHE_NAME = 'kassala-radio-shell-v2'
+const SHELL_ROOT = new URL('./', self.registration.scope).toString()
+const APP_SHELL = [SHELL_ROOT, new URL('./manifest.webmanifest', SHELL_ROOT).toString(), new URL('./icons/radio-mark.svg', SHELL_ROOT).toString()]
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)))
@@ -18,5 +19,5 @@ self.addEventListener('fetch', (event) => {
     const copy = response.clone()
     caches.open(CACHE_NAME).then((cache) => cache.put(request, copy))
     return response
-  }).catch(() => caches.match(request).then((cached) => cached || caches.match('/'))))
+  }).catch(() => caches.match(request).then((cached) => cached || caches.match(SHELL_ROOT))))
 })

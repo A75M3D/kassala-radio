@@ -1,6 +1,6 @@
 export const registerServiceWorker = () => {
   if ('serviceWorker' in navigator && import.meta.env.PROD) {
-    window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => undefined))
+    window.addEventListener('load', () => navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => undefined))
   }
 }
 
@@ -10,7 +10,7 @@ export const updateMediaSession = (title: string, artist: string, isPlaying: boo
     title,
     artist,
     album: 'إذاعة وتلفزيون كسلا',
-    artwork: [{ src: '/icons/radio-mark.svg', sizes: 'any', type: 'image/svg+xml' }],
+    artwork: [{ src: `${import.meta.env.BASE_URL}icons/radio-mark.svg`, sizes: 'any', type: 'image/svg+xml' }],
   })
   navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused'
 }
