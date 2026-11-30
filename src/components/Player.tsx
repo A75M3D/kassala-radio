@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
-import { Headphones, Pause, Play, Volume2, VolumeX, X, UserRound, RadioTower } from 'lucide-react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { Headphones, Pause, Play, Volume2, VolumeX, X, UserRound, RadioTower, Waves } from 'lucide-react'
 import { useApp } from '../app/AppContext'
 import { configureMediaSession } from '../lib/media'
+
+const DEFAULT_WAVE = [34, 52, 24, 67, 42, 78, 31, 58, 39, 72, 27, 48, 62, 36, 55, 30, 68, 44, 57, 35, 63, 29, 50, 40]
 
 export function ListenerModal({ onClose, onSubmit }: { onClose: () => void; onSubmit: (name: string) => void }) {
   const [name, setName] = useState('')
@@ -27,75 +29,102 @@ export function MainPlayer() {
   const [volume, setVolume] = useState(0.85)
   const [muted, setMuted] = useState(false)
   const [error, setError] = useState(false)
+  const [wave, setWave] = useState(DEFAULT_WAVE)
   const audioRef = useRef<HTMLAudioElement>(null)
+  const analyserRef = useRef<AnalyserNode | null>(null)
+  const audioContextRef = useRef<AudioContext | null>(null)
+  const sourceRef = useRef<MediaElementAudioSourceNode | null>(null)
+  const frameRef = useRef<number | null>(null)
   const playRef = useRef<() => void>(() => undefined)
   const pauseRef = useRef<() => void>(() => undefined)
+
+  const startMeter = () => {
+    const audio = audioRef.current
+    if (!audio || typeof window === 'undefined') return
+    try {
+      const AudioContextClass = window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+      if (!AudioContextClass) return
+      if (!audioContextRef.current) {
+        audio.crossOrigin = 'anonymous'
+        audioContextRef.current = new AudioContextClass()
+        sourceRef.current = audioContextRef.current.createMediaElementSource(audio)
+        analyserRef.current = audioContextRef.current.createAnalyser()
+        analyserRef.current.fftSize = 64
+        sourceRef.current.connect(analyserRef.current)
+        analyserRef.current.connect(audioContextRef.current.destination)
+      }
+      void audioContextRef.current.resume()
+      const analyser = analyserRef.current
+      if (!analyser) return
+      const values = new Uint8Array(analyser.frequencyBinCount)
+      const tick = () => {
+        analyser.getByteFrequencyData(values)
+        setWave(DEFAULT_WAVE.map((fallback, index) => Math.max(12, Math.min(92, Math.round((values[index % values.length] / 255) * 105) || fallback * 0.48))))
+        frameRef.current = window.requestAnimationFrame(tick)
+      }
+      if (frameRef.current === null) frameRef.current = window.requestAnimationFrame(tick)
+    } catch {
+      // بعض خوادم البث لا تسمح بـ CORS؛ يبقى المشغل صالحًا مع موجة احتياطية متحركة.
+    }
+  }
+
+  const stopMeter = () => {
+    if (frameRef.current !== null) window.cancelAnimationFrame(frameRef.current)
+    frameRef.current = null
+    setWave(DEFAULT_WAVE)
+  }
 
   const play = () => {
     if (!listenerName) { setShowNameModal(true); return }
     const audio = audioRef.current
-    if (!audio) return
+    if (!audio || !data.settings.streamUrl) return
     if (audio.src !== data.settings.streamUrl) audio.src = data.settings.streamUrl
     setError(false)
-    void audio.play().then(() => setIsPlaying(true)).catch(() => { setError(true); setIsPlaying(false) })
+    void audio.play().then(() => { setIsPlaying(true); startMeter() }).catch(() => { setError(true); setIsPlaying(false) })
   }
 
   const pause = () => {
     const audio = audioRef.current
     if (!audio) return
     audio.pause()
-    audio.removeAttribute('src')
-    audio.load()
     setError(false)
     setIsPlaying(false)
+    stopMeter()
   }
 
   playRef.current = play
   pauseRef.current = pause
 
-  useEffect(() => configureMediaSession({
-    onPlay: () => playRef.current(),
-    onPause: () => pauseRef.current(),
-    onStop: () => pauseRef.current(),
-  }), [])
-
-  useEffect(() => {
-    const audio = audioRef.current
-    if (!audio) return
-    audio.volume = volume
-  }, [volume])
-
-  useEffect(() => {
-    const audio = audioRef.current
-    if (!audio) return
-    audio.muted = muted
-  }, [muted])
+  useEffect(() => configureMediaSession({ onPlay: () => playRef.current(), onPause: () => pauseRef.current(), onStop: () => pauseRef.current() }), [])
+  useEffect(() => () => { stopMeter(); audioContextRef.current?.close().catch(() => undefined) }, [])
+  useEffect(() => { if (audioRef.current) audioRef.current.volume = volume }, [volume])
+  useEffect(() => { if (audioRef.current) audioRef.current.muted = muted }, [muted])
 
   const joinAndPlay = (name: string) => {
     setListenerName(name)
     setShowNameModal(false)
-    const audio = audioRef.current
-    if (!audio) return
     window.setTimeout(() => {
+      const audio = audioRef.current
+      if (!audio) return
       audio.src = data.settings.streamUrl
       audio.load()
       setError(false)
-      void audio.play().then(() => setIsPlaying(true)).catch(() => { setError(true); setIsPlaying(false) })
+      void audio.play().then(() => { setIsPlaying(true); startMeter() }).catch(() => { setError(true); setIsPlaying(false) })
     }, 50)
   }
 
   return <>
-    <audio ref={audioRef} src={data.settings.streamUrl} preload="none" playsInline onPlay={() => setIsPlaying(true)} onPause={() => setIsPlaying(false)} onError={() => { setError(true); setIsPlaying(false) }} />
-    <div className={`player-bar ${isPlaying ? 'player-bar--playing' : ''}`}>
+    <audio ref={audioRef} src={data.settings.streamUrl} preload="none" playsInline onPlay={() => { setIsPlaying(true); startMeter() }} onPause={() => { setIsPlaying(false); stopMeter() }} onError={() => { setError(true); setIsPlaying(false); stopMeter() }} />
+    <div className={`player-bar ${isPlaying ? 'player-bar--playing' : ''}`} aria-label="المشغل المصغّر">
       <div className="player-bar__inner">
         <div className="player-now"><span className="player-now__icon"><RadioTower size={21} /></span><span><small>{isPlaying ? 'أنت تستمع الآن' : 'البث المباشر'}</small><strong>{data.settings.stationName}</strong></span></div>
-        <div className="waveform" aria-hidden="true">{Array.from({ length: 22 }, (_, index) => <i key={index} style={{ '--i': index } as React.CSSProperties} />)}</div>
+        <div className="waveform waveform--live" aria-label={isPlaying ? 'موجة صوتية حية' : 'مؤشر البث'}>{wave.map((height, index) => <i key={index} style={{ '--i': index, '--h': `${height}%` } as CSSProperties} />)}</div>
         <div className="player-controls">
           <button className="player-play" onClick={isPlaying ? pause : play} aria-label={isPlaying ? 'إيقاف البث' : 'تشغيل البث'}>{isPlaying ? <Pause size={19} fill="currentColor" /> : <Play size={19} fill="currentColor" />}</button>
           <div className="volume-control"><button className="icon-button" onClick={() => setMuted((value) => !value)} aria-label={muted ? 'إلغاء الكتم' : 'كتم الصوت'}>{muted || volume === 0 ? <VolumeX size={17} /> : <Volume2 size={17} />}</button><input aria-label="مستوى الصوت" type="range" min="0" max="1" step="0.05" value={muted ? 0 : volume} onChange={(event) => { setVolume(Number(event.target.value)); setMuted(false) }} /></div>
         </div>
       </div>
-      {error && <p className="player-error">تعذر الاتصال برابط البث الحالي. يمكنك تحديث الرابط من لوحة الإدارة.</p>}
+      {error && <p className="player-error"><Waves size={13} /> تعذر الاتصال برابط البث الحالي. يمكنك تحديث الرابط من لوحة الإدارة.</p>}
     </div>
     {showNameModal && <ListenerModal onClose={() => setShowNameModal(false)} onSubmit={joinAndPlay} />}
   </>

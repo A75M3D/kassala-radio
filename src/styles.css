@@ -593,3 +593,43 @@ button { border: 0; cursor: pointer; }
 
 .contact-grid--public .contact-card .contact-location-link { width: fit-content; display: inline-flex; align-items: center; gap: 6px; margin-top: auto; color: #c9273b; font-weight: 800; }
 .contact-grid--public .contact-card .contact-location-link:hover { color: #8f1328; }
+
+/* Live mini-player: compact like a media app, with a graceful CORS fallback */
+.player-bar { transition: transform .24s ease, box-shadow .24s ease, border-color .24s ease; }
+.player-bar--playing { border-color: rgba(201,39,59,.22); }
+.waveform--live { min-width: 120px; height: 38px; gap: 3px; }
+.waveform--live i { height: var(--h, 35%); min-height: 5px; transition: height .12s ease, background .2s ease; transform-origin: center; }
+.player-bar--playing .waveform--live i { animation: mini-wave .72s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -0.045s); }
+.player-error { display: flex; align-items: center; gap: 6px; }
+@keyframes mini-wave { from { transform: scaleY(.72); } to { transform: scaleY(1.08); } }
+@media (max-width: 700px) {
+  .waveform--live { display: flex !important; min-width: 66px; height: 29px; gap: 2px; }
+  .waveform--live i { width: 2px !important; }
+  .player-bar__inner { gap: 7px !important; }
+  .player-now strong { max-width: 116px; }
+  .player-controls { gap: 4px !important; }
+}
+@media (prefers-reduced-motion: reduce) { .player-bar--playing .waveform--live i { animation: none !important; } }
+
+/* Cross-device polish: desktop breathing room, tablet compression, mobile touch targets */
+@media (min-width: 1200px) {
+  .app-main { padding-top: 38px; }
+  .app-page { max-width: 1120px; }
+  .app-live-card { min-height: 270px; grid-template-columns: 210px minmax(0,1fr) auto; padding-inline: 38px; }
+  .app-live-card__content h2 { font-size: 34px; }
+  .app-program-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .app-program-card { padding: 22px; }
+  .app-shell--product .player-bar { right: 34px; bottom: 26px; width: 460px; }
+}
+@media (min-width: 701px) and (max-width: 1050px) {
+  .app-header__inner, .app-workspace { width: calc(100% - 36px); }
+  .app-workspace { grid-template-columns: 178px minmax(0, 1fr); gap: 18px; }
+  .app-main { padding-top: 24px; }
+  .app-live-card { grid-template-columns: 125px minmax(0, 1fr); grid-template-areas: 'art content' 'art button'; padding: 22px; gap: 8px 14px; }
+  .app-live-play { justify-self: start; }
+  .app-shell--product .player-bar { right: 18px; bottom: 18px; width: min(390px, calc(100vw - 230px)); }
+}
+@media (max-width: 700px) {
+  .app-live-play, .app-tab, .player-play, .pwa-install-button { min-height: 44px; }
+  .app-live-play { min-height: 46px; }
+}
