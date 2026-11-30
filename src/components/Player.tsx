@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Headphones, Pause, Play, Volume2, VolumeX, X, UserRound, RadioTower } from 'lucide-react'
 import { useApp } from '../app/AppContext'
+import { configureMediaSession } from '../lib/media'
 
 export function ListenerModal({ onClose, onSubmit }: { onClose: () => void; onSubmit: (name: string) => void }) {
   const [name, setName] = useState('')
@@ -27,6 +28,8 @@ export function MainPlayer() {
   const [muted, setMuted] = useState(false)
   const [error, setError] = useState(false)
   const audioRef = useRef<HTMLAudioElement>(null)
+  const playRef = useRef<() => void>(() => undefined)
+  const pauseRef = useRef<() => void>(() => undefined)
 
   const play = () => {
     if (!listenerName) { setShowNameModal(true); return }
@@ -46,6 +49,15 @@ export function MainPlayer() {
     setError(false)
     setIsPlaying(false)
   }
+
+  playRef.current = play
+  pauseRef.current = pause
+
+  useEffect(() => configureMediaSession({
+    onPlay: () => playRef.current(),
+    onPause: () => pauseRef.current(),
+    onStop: () => pauseRef.current(),
+  }), [])
 
   useEffect(() => {
     const audio = audioRef.current
@@ -73,7 +85,7 @@ export function MainPlayer() {
   }
 
   return <>
-    <audio ref={audioRef} src={data.settings.streamUrl} preload="none" onPlay={() => setIsPlaying(true)} onPause={() => setIsPlaying(false)} onError={() => { setError(true); setIsPlaying(false) }} />
+    <audio ref={audioRef} src={data.settings.streamUrl} preload="none" playsInline onPlay={() => setIsPlaying(true)} onPause={() => setIsPlaying(false)} onError={() => { setError(true); setIsPlaying(false) }} />
     <div className={`player-bar ${isPlaying ? 'player-bar--playing' : ''}`}>
       <div className="player-bar__inner">
         <div className="player-now"><span className="player-now__icon"><RadioTower size={21} /></span><span><small>{isPlaying ? 'أنت تستمع الآن' : 'البث المباشر'}</small><strong>{data.settings.stationName}</strong></span></div>
