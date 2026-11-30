@@ -7,7 +7,7 @@ export const projectIdentity = {
 }
 
 export default defineConfig({
-  base: process.env.GITHUB_ACTIONS ? '/kassala-radio/' : '/',
+  base: process.env.PAGES_ROOT ? './' : (process.env.GITHUB_ACTIONS ? '/kassala-radio/' : '/'),
   plugins: [react()],
   server: {
     host: '0.0.0.0',
