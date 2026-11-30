@@ -1,9 +1,24 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Headphones, Pause, Play, Volume2, VolumeX, X, UserRound, RadioTower, Waves } from 'lucide-react'
 import { useApp } from '../app/AppContext'
-import { configureMediaSession } from '../lib/media'
+import { configureMediaSession, updateMediaSession } from '../lib/media'
+import type { Program } from '../data/models'
 
 const DEFAULT_WAVE = [34, 52, 24, 67, 42, 78, 31, 58, 39, 72, 27, 48, 62, 36, 55, 30, 68, 44, 57, 35, 63, 29, 50, 40]
+
+const getCurrentProgram = (programs: Program[], now = new Date()) => {
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+  const currentMinutes = now.getHours() * 60 + now.getMinutes()
+  const scheduledToday = programs.filter((program) => program.published && program.date === today)
+  const active = scheduledToday.find((program) => {
+    const [startHour, startMinute] = program.startTime.split(':').map(Number)
+    const [endHour, endMinute] = program.endTime.split(':').map(Number)
+    const start = startHour * 60 + startMinute
+    const end = endHour * 60 + endMinute
+    return end >= start ? currentMinutes >= start && currentMinutes < end : currentMinutes >= start || currentMinutes < end
+  })
+  return active ?? scheduledToday.find((program) => program.startTime > `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`) ?? programs.find((program) => program.published)
+}
 
 export function ListenerModal({ onClose, onSubmit }: { onClose: () => void; onSubmit: (name: string) => void }) {
   const [name, setName] = useState('')
@@ -25,6 +40,7 @@ export function ListenerModal({ onClose, onSubmit }: { onClose: () => void; onSu
 
 export function MainPlayer() {
   const { data, listenerName, isPlaying, setIsPlaying, setListenerName } = useApp()
+  const currentProgram = useMemo(() => getCurrentProgram(data.programs), [data.programs])
   const [showNameModal, setShowNameModal] = useState(false)
   const [volume, setVolume] = useState(0.85)
   const [muted, setMuted] = useState(false)
@@ -80,7 +96,7 @@ export function MainPlayer() {
     if (!audio || !data.settings.streamUrl) return
     if (audio.src !== data.settings.streamUrl) audio.src = data.settings.streamUrl
     setError(false)
-    void audio.play().then(() => { setIsPlaying(true); startMeter() }).catch(() => { setError(true); setIsPlaying(false) })
+    void audio.play().then(() => { setIsPlaying(true); updateMediaSession(currentProgram?.title ?? data.settings.stationName, currentProgram?.presenter ?? 'بث مباشر من كسلا', true); startMeter() }).catch(() => { setError(true); setIsPlaying(false) })
   }
 
   const pause = () => {
@@ -89,6 +105,7 @@ export function MainPlayer() {
     audio.pause()
     setError(false)
     setIsPlaying(false)
+    updateMediaSession(currentProgram?.title ?? data.settings.stationName, currentProgram?.presenter ?? 'بث مباشر من كسلا', false)
     stopMeter()
   }
 
@@ -109,15 +126,15 @@ export function MainPlayer() {
       audio.src = data.settings.streamUrl
       audio.load()
       setError(false)
-      void audio.play().then(() => { setIsPlaying(true); startMeter() }).catch(() => { setError(true); setIsPlaying(false) })
+      void audio.play().then(() => { setIsPlaying(true); updateMediaSession(currentProgram?.title ?? data.settings.stationName, currentProgram?.presenter ?? 'بث مباشر من كسلا', true); startMeter() }).catch(() => { setError(true); setIsPlaying(false) })
     }, 50)
   }
 
   return <>
-    <audio ref={audioRef} src={data.settings.streamUrl} preload="none" playsInline onPlay={() => { setIsPlaying(true); startMeter() }} onPause={() => { setIsPlaying(false); stopMeter() }} onError={() => { setError(true); setIsPlaying(false); stopMeter() }} />
+    <audio ref={audioRef} src={data.settings.streamUrl} preload="auto" playsInline onPlay={() => { setIsPlaying(true); updateMediaSession(currentProgram?.title ?? data.settings.stationName, currentProgram?.presenter ?? 'بث مباشر من كسلا', true); startMeter() }} onPause={() => { setIsPlaying(false); updateMediaSession(currentProgram?.title ?? data.settings.stationName, currentProgram?.presenter ?? 'بث مباشر من كسلا', false); stopMeter() }} onError={() => { setError(true); setIsPlaying(false); stopMeter() }} />
     <div className={`player-bar ${isPlaying ? 'player-bar--playing' : ''}`} aria-label="المشغل المصغّر">
       <div className="player-bar__inner">
-        <div className="player-now"><span className="player-now__icon"><RadioTower size={21} /></span><span><small>{isPlaying ? 'أنت تستمع الآن' : 'البث المباشر'}</small><strong>{data.settings.stationName}</strong></span></div>
+        <div className="player-now" title={currentProgram ? `${currentProgram.title} — ${currentProgram.presenter}` : data.settings.stationName}><span className="player-now__icon"><RadioTower size={21} /></span><span><small>{currentProgram?.title ?? data.settings.stationName}</small><strong>{currentProgram?.presenter ? `مع ${currentProgram.presenter}` : (isPlaying ? 'أنت تستمع الآن' : 'البث المباشر')}</strong></span></div>
         <div className="waveform waveform--live" aria-label={isPlaying ? 'موجة صوتية حية' : 'مؤشر البث'}>{wave.map((height, index) => <i key={index} style={{ '--i': index, '--h': `${height}%` } as CSSProperties} />)}</div>
         <div className="player-controls">
           <button className="player-play" onClick={isPlaying ? pause : play} aria-label={isPlaying ? 'إيقاف البث' : 'تشغيل البث'}>{isPlaying ? <Pause size={19} fill="currentColor" /> : <Play size={19} fill="currentColor" />}</button>
