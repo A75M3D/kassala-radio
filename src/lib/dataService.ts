@@ -10,8 +10,12 @@ const readLocal = (): AppData => {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) return structuredClone(DEFAULT_DATA)
     const parsed = JSON.parse(raw) as Partial<AppData>
+    const savedSettings = { ...DEFAULT_DATA.settings, ...(parsed.settings ?? {}) }
+    if (savedSettings.streamUrl === 'https://stream.zeno.fm/0r0xa792kwzuv') {
+      savedSettings.streamUrl = DEFAULT_DATA.settings.streamUrl
+    }
     return {
-      settings: { ...DEFAULT_DATA.settings, ...(parsed.settings ?? {}) },
+      settings: savedSettings,
       programs: parsed.programs?.length ? parsed.programs : DEFAULT_DATA.programs,
       news: parsed.news?.length ? parsed.news : DEFAULT_DATA.news,
     }

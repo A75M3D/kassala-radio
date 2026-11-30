@@ -32,11 +32,20 @@ export function MainPlayer() {
     if (!listenerName) { setShowNameModal(true); return }
     const audio = audioRef.current
     if (!audio) return
+    if (audio.src !== data.settings.streamUrl) audio.src = data.settings.streamUrl
     setError(false)
     void audio.play().then(() => setIsPlaying(true)).catch(() => { setError(true); setIsPlaying(false) })
   }
 
-  const pause = () => { audioRef.current?.pause(); setIsPlaying(false) }
+  const pause = () => {
+    const audio = audioRef.current
+    if (!audio) return
+    audio.pause()
+    audio.removeAttribute('src')
+    audio.load()
+    setError(false)
+    setIsPlaying(false)
+  }
 
   useEffect(() => {
     const audio = audioRef.current
@@ -56,6 +65,8 @@ export function MainPlayer() {
     const audio = audioRef.current
     if (!audio) return
     window.setTimeout(() => {
+      audio.src = data.settings.streamUrl
+      audio.load()
       setError(false)
       void audio.play().then(() => setIsPlaying(true)).catch(() => { setError(true); setIsPlaying(false) })
     }, 50)
