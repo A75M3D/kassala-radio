@@ -31,8 +31,15 @@ pnpm build:pages
 
 ## البيانات والإعدادات
 
-يعمل التطبيق ببيانات تجريبية محلية عند غياب إعدادات Firebase. انسخ `.env.example` إلى `.env` عند تجهيز مشروع Firebase؛ لا تضع أسرار الإدارة أو كلمات المرور داخل المستودع.
+إعداد Firebase Web العام للمشروع `kassala-radio` موجود في `src/lib/firebaseConfig.ts`. يستطيع `.env` أو GitHub Actions Variables تجاوزه عند الحاجة إلى استخدام مشروع آخر. إعدادات Web SDK مخصصة للعميل؛ لا تضع كلمة مرور أو ملف Service Account في التطبيق.
 
-حتى تتصل نسخة GitHub Pages بـFirestore، أضف متغيرات Firebase الستة (`VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`) إلى **Settings → Secrets and variables → Actions → Variables** في المستودع. يقرأها Workflow وقت البناء (ويمكن وضعها في Secrets إن لزم). إعدادات Firebase الخاصة بواجهة الويب تُضمَّن في الحزمة الأمامية؛ لا تضع بيانات دخول الإدارة أو مفاتيح الخدمة السرية فيها.
+## تفعيل دخول الإدارة
+
+1. من Firebase Console فعّل **Authentication → Sign-in method → Email/Password**، ثم أنشئ حساب المسؤول الحقيقي.
+2. أضف `a75m3d.github.io` إلى **Authentication → Settings → Authorized domains**.
+3. انسخ قواعد `firestore.rules` إلى تبويب **Firestore Database → Rules** واضغط **Publish**.
+4. من Firestore أنشئ مستندًا في `admins` يكون معرّفه UID لحساب المسؤول، وأضف الحقل `role` بنوع String والقيمة `admin`. بديل ذلك منح الحساب custom claim باسم `admin: true` عبر بيئة موثوقة.
+
+قواعد Firestore تمنع إنشاء أو تعديل مستندات المسؤول من واجهة الموقع. لا توجد بيانات دخول افتراضية في التطبيق.
 
 اسم المستمع الذي يُدخله المستخدم لحفظ تجربة الترحيب يُحفظ في تخزين المتصفح على جهازه. تُخزَّن ملفات واجهة التطبيق والأيقونات فقط لاستخدامها دون اتصال؛ لا تُخزَّن ملفات الصوت أو رابط البث في الكاش. قد يستهلك الاستماع بيانات الهاتف بحسب مزود الاتصال.
