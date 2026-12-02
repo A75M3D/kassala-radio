@@ -6,7 +6,10 @@ import { useApp } from '../app/AppContext'
 import type { NewsItem, Program, SiteSettings } from '../data/models'
 import { firebaseAuth, firebaseEnabled, firestore } from '../lib/firebase'
 
-const blankProgram: Program = { id: '', title: '', description: '', presenter: '', topic: '', startTime: '07:00', endTime: '08:00', day: 'اليوم', date: new Date().toISOString().slice(0, 10), imageUrl: '', accent: '#c9273b', published: true }
+const PROGRAM_WEEKDAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت']
+const today = new Date()
+const localToday = new Date(today.getTime() - today.getTimezoneOffset() * 60_000).toISOString().slice(0, 10)
+const blankProgram: Program = { id: '', title: '', description: '', presenter: '', topic: '', startTime: '07:00', endTime: '08:00', day: new Intl.DateTimeFormat('ar', { weekday: 'long' }).format(today), date: localToday, imageUrl: '', accent: '#c9273b', published: true }
 const blankNews: NewsItem = { id: '', title: '', excerpt: '', content: '', date: new Date().toLocaleDateString('ar'), category: 'من الإذاعة', imageUrl: '', published: true }
 
 function fileToDataUrl(file: File) {
@@ -175,7 +178,45 @@ function BroadcastSettings({ data, onSaved, saved }: { data: SiteSettings; onSav
 type ProgramManagerProps = { title: string; count: number; type: 'program' | 'news'; items: Program[] | NewsItem[]; onAdd: () => void; onEdit: (item: Program & NewsItem) => void; onDelete: (id: string) => Promise<void> }
 function ContentManager({ title, count, type, items, onAdd, onEdit, onDelete }: ProgramManagerProps) { return <section className="admin-section"><div className="admin-section__heading"><div><span className="eyebrow">إدارة المحتوى</span><h2>{title}</h2><p>{count} عناصر محفوظة ويمكن تعديلها في أي وقت.</p></div><button className="button button--primary" onClick={onAdd}><Plus size={17} /> {type === 'program' ? 'إضافة برنامج' : 'إضافة خبر'}</button></div><div className="admin-content-list">{items.map((item) => <div className="admin-content-row" key={item.id}><div className="admin-content-thumb" style={{ backgroundImage: item.imageUrl ? `url(${item.imageUrl})` : undefined }} /> <div className="admin-content-info"><strong>{item.title}</strong><span>{type === 'program' ? `${(item as Program).startTime} · ${(item as Program).presenter}` : `${(item as NewsItem).category} · ${(item as NewsItem).date}`}</span></div><span className={`publish-state ${item.published ? 'publish-state--on' : ''}`}>{item.published ? 'منشور' : 'مخفي'}</span><button className="icon-button" onClick={() => onEdit(item as Program & NewsItem)} aria-label="تعديل"><Pencil size={16} /></button><button className="icon-button icon-button--danger" onClick={() => onDelete(item.id)} aria-label="حذف"><Trash2 size={16} /></button></div>)}</div></section> }
 
-function ProgramEditor({ value, onClose, onSave }: { value: Program; onClose: () => void; onSave: (item: Program) => Promise<void> }) { const [draft, setDraft] = useState(value); const change = (key: keyof Program, val: string | boolean) => setDraft((current) => ({ ...current, [key]: val })); const upload = async (file: File) => change('imageUrl', await fileToDataUrl(file)); return <EditorShell title="برنامج جديد" onClose={onClose} onSave={() => onSave(draft)}><div className="form-grid"><label>اسم البرنامج<input value={draft.title} onChange={(e) => change('title', e.target.value)} required /></label><label>المقدم<input value={draft.presenter} onChange={(e) => change('presenter', e.target.value)} required /></label><label>الموضوع<input value={draft.topic} onChange={(e) => change('topic', e.target.value)} /></label><label>اليوم<input value={draft.day} onChange={(e) => change('day', e.target.value)} /></label><label>التاريخ<input type="date" value={draft.date} onChange={(e) => change('date', e.target.value)} /></label><label>من<input type="time" value={draft.startTime} onChange={(e) => change('startTime', e.target.value)} /></label><label>إلى<input type="time" value={draft.endTime} onChange={(e) => change('endTime', e.target.value)} /></label><label className="form-span-2">الوصف<textarea rows={3} value={draft.description} onChange={(e) => change('description', e.target.value)} /></label><label className="form-span-2">صورة البرنامج<div className="upload-field"><input type="url" value={draft.imageUrl.startsWith('data:') ? '' : draft.imageUrl} onChange={(e) => change('imageUrl', e.target.value)} placeholder="رابط صورة أو ارفع ملفًا" dir="ltr" /><label className="upload-button"><Upload size={15} /> رفع صورة<input type="file" accept="image/*" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} /></label></div></label><label className="toggle-field form-span-2"><input type="checkbox" checked={draft.published} onChange={(e) => change('published', e.target.checked)} /><span /> نشر البرنامج للجمهور</label></div></EditorShell> }
+function ProgramEditor({ value, onClose, onSave }: { value: Program; onClose: () => void; onSave: (item: Program) => Promise<void> }) {
+  const [draft, setDraft] = useState(value)
+  const change = (key: keyof Program, val: string | boolean) => setDraft((current) => ({ ...current, [key]: val }))
+  const updateDate = (date: string) => {
+    const day = date ? PROGRAM_WEEKDAYS[new Date(`${date}T12:00:00`).getDay()] ?? '' : ''
+    setDraft((current) => ({ ...current, date, ...(day ? { day } : {}) }))
+  }
+  const upload = async (file: File) => change('imageUrl', await fileToDataUrl(file))
+
+  return (
+    <EditorShell title="برنامج جديد" onClose={onClose} onSave={() => onSave(draft)}>
+      <div className="form-grid">
+        <label>اسم البرنامج<input value={draft.title} onChange={(e) => change('title', e.target.value)} required /></label>
+        <label>المقدم<input value={draft.presenter} onChange={(e) => change('presenter', e.target.value)} required /></label>
+        <label>الموضوع<input value={draft.topic} onChange={(e) => change('topic', e.target.value)} /></label>
+        <label>
+          اليوم
+          <select value={draft.day} onChange={(e) => change('day', e.target.value)} required>
+            {!PROGRAM_WEEKDAYS.includes(draft.day) && <option value={draft.day}>{draft.day} (القيمة الحالية)</option>}
+            {PROGRAM_WEEKDAYS.map((day) => <option key={day} value={day}>{day}</option>)}
+          </select>
+          <small>يُحدَّث اليوم تلقائيًا عند اختيار التاريخ، ويمكن تغييره يدويًا.</small>
+        </label>
+        <label>التاريخ<input type="date" value={draft.date} onChange={(e) => updateDate(e.target.value)} required /></label>
+        <label>من<input type="time" value={draft.startTime} onChange={(e) => change('startTime', e.target.value)} /></label>
+        <label>إلى<input type="time" value={draft.endTime} onChange={(e) => change('endTime', e.target.value)} /></label>
+        <label className="form-span-2">الوصف<textarea rows={3} value={draft.description} onChange={(e) => change('description', e.target.value)} /></label>
+        <label className="form-span-2">
+          صورة البرنامج
+          <div className="upload-field">
+            <input type="url" value={draft.imageUrl.startsWith('data:') ? '' : draft.imageUrl} onChange={(e) => change('imageUrl', e.target.value)} placeholder="رابط صورة أو ارفع ملفًا" dir="ltr" />
+            <label className="upload-button"><Upload size={15} /> رفع صورة<input type="file" accept="image/*" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} /></label>
+          </div>
+        </label>
+        <label className="toggle-field form-span-2"><input type="checkbox" checked={draft.published} onChange={(e) => change('published', e.target.checked)} /><span /> نشر البرنامج للجمهور</label>
+      </div>
+    </EditorShell>
+  )
+}
 
 function NewsEditor({ value, onClose, onSave }: { value: NewsItem; onClose: () => void; onSave: (item: NewsItem) => Promise<void> }) { const [draft, setDraft] = useState(value); const change = (key: keyof NewsItem, val: string | boolean) => setDraft((current) => ({ ...current, [key]: val })); const upload = async (file: File) => change('imageUrl', await fileToDataUrl(file)); return <EditorShell title="خبر جديد" onClose={onClose} onSave={() => onSave(draft)}><div className="form-grid"><label className="form-span-2">عنوان الخبر<input value={draft.title} onChange={(e) => change('title', e.target.value)} required /></label><label>التصنيف<input value={draft.category} onChange={(e) => change('category', e.target.value)} /></label><label>تاريخ النشر<input value={draft.date} onChange={(e) => change('date', e.target.value)} /></label><label className="form-span-2">ملخص قصير<textarea rows={2} value={draft.excerpt} onChange={(e) => change('excerpt', e.target.value)} /></label><label className="form-span-2">تفاصيل الخبر<textarea rows={5} value={draft.content} onChange={(e) => change('content', e.target.value)} /></label><label className="form-span-2">صورة الخبر<div className="upload-field"><input type="url" value={draft.imageUrl.startsWith('data:') ? '' : draft.imageUrl} onChange={(e) => change('imageUrl', e.target.value)} placeholder="رابط صورة أو ارفع ملفًا" dir="ltr" /><label className="upload-button"><ImagePlus size={15} /> رفع صورة<input type="file" accept="image/*" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} /></label></div></label><label className="toggle-field form-span-2"><input type="checkbox" checked={draft.published} onChange={(e) => change('published', e.target.checked)} /><span /> نشر الخبر للجمهور</label></div></EditorShell> }
 
