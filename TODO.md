@@ -44,5 +44,5 @@
 
 ## جودة التسليم
 - [ ] ملف `manus-routes.json` متزامن مع مسارات التطبيق.
-- [ ] التحقق عبر TypeScript/build وطلبات HTTP للصفحة وmanifest وservice worker وبيان المسارات.
-- [ ] رفع التغيير المقصود إلى `origin/main` في مستودع المشروع دون force-push، مع بقاء إعدادات Firebase السرية خارج Git.
+- [x] التحقق عبر TypeScript/build وطلبات HTTP للصفحة وmanifest وservice worker وبيان المسارات.
+- [x] رفع التغيير المقصود إلى `origin/main` في مستودع المشروع دون force-push، مع بقاء إعدادات Firebase السرية خارج Git.
