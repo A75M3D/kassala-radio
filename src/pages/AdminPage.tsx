@@ -18,9 +18,13 @@ function fileToDataUrl(file: File) {
   })
 }
 
+const AUTHORIZED_ADMIN_UID = 'BnJAFdrZjgYMP3FxdhHDCL29aMF3'
+const AUTHORIZED_ADMIN_EMAIL = 'kslawyhymw@gmail.com'
+
 async function hasAdminAccess(user: User): Promise<boolean> {
   const token = await getIdTokenResult(user)
   if (token.claims.admin === true) return true
+  if (user.uid === AUTHORIZED_ADMIN_UID && token.claims.email === AUTHORIZED_ADMIN_EMAIL) return true
   if (!firestore) return false
   const adminDocument = await getDoc(doc(firestore, 'admins', user.uid))
   return adminDocument.exists() && adminDocument.data().role === 'admin'
@@ -63,7 +67,7 @@ export function AdminPage() {
           if (!active) return
           if (!authorized) {
             setAuthenticated(false)
-            setLoginError(`الحساب غير مخوّل للإدارة. أنشئ admins/${user.uid} مع role=admin في Firestore ثم سجّل الدخول مجددًا.`)
+            setLoginError(`الحساب غير مخوّل. استخدم ${AUTHORIZED_ADMIN_EMAIL} المرتبط بالمعرّف المصرّح به، أو أنشئ admins/${user.uid} مع role=admin في Firestore.`)
             await signOut(auth)
             return
           }

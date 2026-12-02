@@ -38,7 +38,7 @@ pnpm build:pages
 1. من Firebase Console فعّل **Authentication → Sign-in method → Email/Password**، ثم أنشئ حساب المسؤول الحقيقي.
 2. أضف `a75m3d.github.io` إلى **Authentication → Settings → Authorized domains**.
 3. انسخ قواعد `firestore.rules` إلى تبويب **Firestore Database → Rules** واضغط **Publish**.
-4. من Firestore أنشئ مستندًا في `admins` يكون معرّفه UID لحساب المسؤول، وأضف الحقل `role` بنوع String والقيمة `admin`. بديل ذلك منح الحساب custom claim باسم `admin: true` عبر بيئة موثوقة.
+4. حساب المسؤول المحدد مسبقًا هو UID `BnJAFdrZjgYMP3FxdhHDCL29aMF3` مع البريد `kslawyhymw@gmail.com`؛ يجب أن يتطابق الاثنان في حساب Firebase Authentication. للحسابات الأخرى أنشئ مستندًا في `admins` بمعرّف UID والحقل `role` من نوع String والقيمة `admin`، أو امنح الحساب custom claim باسم `admin: true` عبر بيئة موثوقة.
 
 قواعد Firestore تمنع إنشاء أو تعديل مستندات المسؤول من واجهة الموقع. لا توجد بيانات دخول افتراضية في التطبيق.
 
