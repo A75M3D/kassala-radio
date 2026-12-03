@@ -31,7 +31,7 @@
         <span class="eyebrow">الملف المهني · DEVELOPER PROFILE</span>
         <h1 class="dev-name" id="developer-name" dir="ltr"><span>ENG. AHMED</span><span>ABDOELKREEM</span></h1>
       <span class="dev-role">Web &amp; Application Developer · Founder &amp; CEO</span>
-      <p>المهندس أحمد عبد الكريم، <b>مطور ويب وتطبيقات ومؤسس ومدير تنفيذي</b> لـ <b>Branzar.com</b> وتطبيق <b>«سوقنا السوداني – Branzar»</b> المتوفر على Google Play. يجمع بين اهتمامه ببناء الحلول الرقمية وخبرة تطوعية تزيد على عامين في الاستجابة الإنسانية والعمل المجتمعي.</p>
+      <p>المهندس أحمد عبد الكريم، <b>مطور ويب وتطبيقات ومؤسس ومدير تنفيذي</b> لـ <b>Branzar.com</b> وتطبيق <b>«سوقنا السوداني – Branzar»</b> على Google Play. أسّس وطوّر أيضًا <b>Skillzoy Academy</b> و<b>Kassala Radio</b>، وطوّر متجر المستقبل وموقع وتطبيق <b>Tazkerti</b>، إلى جانب خبرة تطوعية تزيد على عامين في الاستجابة الإنسانية والعمل المجتمعي.</p>
       <div class="hero-actions">
           <a class="button button--light" href="%BASE_URL%documents/ahmed-abdoelkreem-cv.pdf" download="Ahmed-Abdoelkreem-CV.pdf"><span aria-hidden="true">↓</span> تنزيل السيرة الذاتية PDF</a>
           <a class="button button--outline" href="https://wa.me/249924299798" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">◌</span> تواصل عبر واتساب</a>
@@ -47,7 +47,7 @@
     <section class="section" aria-labelledby="summary-title">
       <div class="summary-card">
         <h2 id="summary-title">نبذة مهنية</h2>
-        <p>مطور ويب وتطبيقات يركّز على تحويل الأفكار إلى تجارب رقمية مفهومة، ويقود مشروع Branzar بصفته مؤسسًا ومديرًا تنفيذيًا. إلى جانب عمله التقني والريادي، شارك لأكثر من عامين في مبادرات الاستجابة الإنسانية والطوارئ، ومشروعات المياه والإصحاح والنظافة (WASH) والعمل المجتمعي. يهتم بإدارة المشاريع، وتطوير الخدمات، والاستدامة والتحول الرقمي.</p>
+        <p>مطور ويب وتطبيقات يركّز على بناء منتجات رقمية في مجالات التعليم والبث الصوتي والتجارة الإلكترونية. مؤسس ومطور Skillzoy Academy وKassala Radio، ومؤسس ومدير تنفيذي لـ Branzar.com وتطبيق «سوقنا السوداني – Branzar»، كما طوّر متجر المستقبل وموقع وتطبيق Tazkerti. يجمع بين ريادة الأعمال والتطوير التقني وخبرة تطوعية تزيد على عامين في الاستجابة الإنسانية ومشروعات WASH والعمل المجتمعي.</p>
       </div>
     </section>
 
@@ -61,7 +61,7 @@
     </section>
 
     <section class="section" aria-labelledby="projects-title">
-      <div class="section-head"><div><span class="eyebrow">مشروعات ومبادرات</span><h2 id="projects-title">من الفكرة إلى الأثر</h2></div><p>مشروعات ومساهمات تعكس اهتمامًا بالتقنية وريادة الأعمال وخدمة المجتمع.</p></div>
+      <div class="section-head"><div><span class="eyebrow">منصات ومشروعات</span><h2 id="projects-title">حلول رقمية تصنع أثرًا</h2></div><p>منصات أسّسها وطوّرها، ومشروعات تقنية تجمع بين التعليم والبث الرقمي والتجارة الإلكترونية.</p></div>
       <div class="projects">
         <article class="project">
           <span class="project-mark" aria-hidden="true">B</span>
@@ -76,6 +76,34 @@
           <h3>سوقنا السوداني – Branzar</h3>
           <p>تطبيق Branzar المتاح على Google Play.</p>
           <span class="project-link">SAWQUNA SUDANI · BRANZAR</span>
+        </article>
+        <article class="project">
+          <span class="project-mark" aria-hidden="true">S</span>
+          <span class="tag">Founder &amp; Developer</span>
+          <h3 dir="ltr">Skillzoy Academy</h3>
+          <p>تأسيس وتطوير منصة تعليمية رقمية توسّع فرص الوصول إلى التعلّم عبر الإنترنت.</p>
+          <a class="project-link" href="https://skillzoy-academy.vercel.app" target="_blank" rel="noopener noreferrer">VISIT ACADEMY ↗</a>
+        </article>
+        <article class="project">
+          <span class="project-mark" aria-hidden="true">K</span>
+          <span class="tag">Founder &amp; Developer</span>
+          <h3 dir="ltr">Kassala Radio</h3>
+          <p>تأسيس وتطوير منصة بث صوتي مباشر لإذاعة كسلا، لتصل إلى المستمعين عبر الإنترنت.</p>
+          <a class="project-link" href="https://kassala-radio.vercel.app" target="_blank" rel="noopener noreferrer">VISIT PLATFORM ↗</a>
+        </article>
+        <article class="project">
+          <span class="project-mark" aria-hidden="true">M</span>
+          <span class="tag">Developer</span>
+          <h3>متجر المستقبل</h3>
+          <p>تطوير متجر المستقبل كمنصة تجارة إلكترونية بواجهة تسوق واضحة ومنظمة.</p>
+          <a class="project-link" href="https://mostagb-al-store.vercel.app" target="_blank" rel="noopener noreferrer">VISIT STORE ↗</a>
+        </article>
+        <article class="project">
+          <span class="project-mark" aria-hidden="true">T</span>
+          <span class="tag">Developer</span>
+          <h3 dir="ltr">Tazkerti</h3>
+          <p>تطوير حضور تذكرتي الرقمي عبر الموقع والتطبيق، لتجربة متكاملة على الويب والهاتف.</p>
+          <a class="project-link" href="https://tazkerti.vercel.app" target="_blank" rel="noopener noreferrer">VISIT TAZKERTI ↗</a>
         </article>
         <article class="project">
           <span class="project-mark" aria-hidden="true">+</span>
