@@ -70,7 +70,7 @@ export function AdminPage() {
           if (!active) return
           if (!authorized) {
             setAuthenticated(false)
-            setLoginError(`الحساب غير مخوّل. استخدم ${AUTHORIZED_ADMIN_EMAIL} المرتبط بالمعرّف المصرّح به، أو أنشئ admins/${user.uid} مع role=admin في Firestore.`)
+            setLoginError(`الحساب غير مخوّل لفتح لوحة الإدارة. تواصل مع مسؤول النظام.`)
             await signOut(auth)
             return
           }
@@ -80,7 +80,7 @@ export function AdminPage() {
         } catch {
           if (!active) return
           setAuthenticated(false)
-          setLoginError('تعذر التحقق من صلاحية المسؤول. تأكد من نشر قواعد Firestore وإضافة دور admin لحسابك.')
+          setLoginError('تعذر التحقق من صلاحية الحساب. حاول مرة أخرى أو تواصل مع مسؤول النظام.')
           await signOut(auth).catch(() => undefined)
         } finally {
           if (active) setAuthLoading(false)
@@ -98,7 +98,7 @@ export function AdminPage() {
     event.preventDefault()
     setLoginError('')
     if (!firebaseEnabled || !firebaseAuth) {
-      setLoginError('تسجيل الدخول يتطلب إعداد Firebase؛ لا يوجد دخول تجريبي.')
+      setLoginError('خدمة تسجيل الدخول غير متاحة حاليًا. حاول لاحقًا أو تواصل مع مسؤول النظام.')
       return
     }
 
@@ -108,8 +108,8 @@ export function AdminPage() {
     } catch (error) {
       const code = error instanceof Error && 'code' in error ? String(error.code) : ''
       setLoginError(code === 'auth/unauthorized-domain'
-        ? 'أضف a75m3d.github.io إلى النطاقات المصرح بها في Firebase Authentication.'
-        : 'تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور في Firebase Authentication.')
+        ? 'تعذر تسجيل الدخول من هذا النطاق. تواصل مع مسؤول النظام.'
+        : 'تعذر تسجيل الدخول. تحقق من بيانات الحساب وحاول مجددًا.')
     } finally {
       setSigningIn(false)
     }
@@ -126,8 +126,8 @@ export function AdminPage() {
   if (!authenticated) return <div className="admin-login-page"><div className="admin-login-card">
     <div className="admin-login-brand"><span><Radio size={22} /></span><div><strong>استوديو الإدارة</strong><small>إذاعة وتلفزيون كسلا</small></div></div>
     <span className="eyebrow">دخول آمن</span><h1>أهلًا بعودتك.</h1>
-    <p>سجّل الدخول بحسابك الحقيقي في Firebase Authentication.</p>
-    {!firebaseEnabled && <div className="form-error" role="alert"><AlertCircle size={16} /> إعداد Firebase غير مكتمل؛ لن يُسمح بالدخول التجريبي.</div>}
+    <p>سجّل الدخول بحسابك المعتمد.</p>
+    {!firebaseEnabled && <div className="form-error" role="alert"><AlertCircle size={16} /> خدمة تسجيل الدخول غير متاحة حاليًا. حاول لاحقًا.</div>}
     <form onSubmit={login}>
       <label>البريد الإلكتروني<input type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} required disabled={!firebaseEnabled || signingIn} /></label>
       <label>كلمة المرور<input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required disabled={!firebaseEnabled || signingIn} /></label>
@@ -137,7 +137,7 @@ export function AdminPage() {
     <a className="back-to-site" href={import.meta.env.BASE_URL}>← العودة للموقع</a>
   </div></div>
 
-  return <div className="admin-page"><div className="container admin-container"><header className="admin-topbar"><div><span className="eyebrow">KASSALA / ADMIN</span><h1>استوديو الإدارة</h1></div><div className="admin-topbar__actions"><span className={`mode-label mode-label--${dataMode}`}><span />{dataMode === 'firebase' ? 'Firebase متصل' : 'بيانات تجريبية'}</span><button className="button button--soft" onClick={logout}><LogOut size={16} /> خروج</button></div></header><div className="admin-layout"><aside className="admin-sidebar"><button className={activeTab === 'overview' ? 'admin-nav admin-nav--active' : 'admin-nav'} onClick={() => setActiveTab('overview')}><BarChart3 size={17} /> نظرة عامة</button><button className={activeTab === 'broadcast' ? 'admin-nav admin-nav--active' : 'admin-nav'} onClick={() => setActiveTab('broadcast')}><Radio size={17} /> إعدادات البث</button><button className={activeTab === 'programs' ? 'admin-nav admin-nav--active' : 'admin-nav'} onClick={() => setActiveTab('programs')}><Settings2 size={17} /> البرامج والجدول</button><button className={activeTab === 'news' ? 'admin-nav admin-nav--active' : 'admin-nav'} onClick={() => setActiveTab('news')}><Cloud size={17} /> الأخبار</button><a className="admin-nav admin-nav--back" href={import.meta.env.BASE_URL}><ExternalLink size={17} /> فتح الموقع</a></aside><main className="admin-main">
+  return <div className="admin-page"><div className="container admin-container"><header className="admin-topbar"><div><span className="eyebrow">KASSALA / ADMIN</span><h1>استوديو الإدارة</h1></div><div className="admin-topbar__actions"><span className={`mode-label mode-label--${dataMode}`}><span />{dataMode === 'firebase' ? 'المزامنة متصلة' : 'بيانات محلية'}</span><button className="button button--soft" onClick={logout}><LogOut size={16} /> خروج</button></div></header><div className="admin-layout"><aside className="admin-sidebar"><button className={activeTab === 'overview' ? 'admin-nav admin-nav--active' : 'admin-nav'} onClick={() => setActiveTab('overview')}><BarChart3 size={17} /> نظرة عامة</button><button className={activeTab === 'broadcast' ? 'admin-nav admin-nav--active' : 'admin-nav'} onClick={() => setActiveTab('broadcast')}><Radio size={17} /> إعدادات البث</button><button className={activeTab === 'programs' ? 'admin-nav admin-nav--active' : 'admin-nav'} onClick={() => setActiveTab('programs')}><Settings2 size={17} /> البرامج والجدول</button><button className={activeTab === 'news' ? 'admin-nav admin-nav--active' : 'admin-nav'} onClick={() => setActiveTab('news')}><Cloud size={17} /> الأخبار</button><a className="admin-nav admin-nav--back" href={import.meta.env.BASE_URL}><ExternalLink size={17} /> فتح الموقع</a></aside><main className="admin-main">
   {activeTab === 'overview' && <Overview onNavigate={setActiveTab} />}
   {activeTab === 'broadcast' && <BroadcastSettings data={data.settings} onSaved={async (settings) => { await updateData({ ...data, settings }); setSaved(true); window.setTimeout(() => setSaved(false), 2200) }} saved={saved} />}
   {activeTab === 'programs' && <ContentManager title="البرامج والجدول" count={data.programs.length} type="program" items={data.programs} onAdd={() => setProgramDraft({ ...blankProgram, id: `program-${Date.now()}` })} onEdit={(item) => setProgramDraft(item)} onDelete={deleteProgram} />}
@@ -145,7 +145,7 @@ export function AdminPage() {
   </main></div></div>{programDraft && <ProgramEditor value={programDraft} onClose={() => setProgramDraft(null)} onSave={async (item) => { await saveProgram(item); setProgramDraft(null) }} />}{newsDraft && <NewsEditor value={newsDraft} onClose={() => setNewsDraft(null)} onSave={async (item) => { await saveNews(item); setNewsDraft(null) }} />}</div>
 }
 
-function Overview({ onNavigate }: { onNavigate: (tab: 'broadcast' | 'programs' | 'news') => void }) { const { data, dataMode } = useApp(); return <><div className="admin-welcome"><div><span className="eyebrow">صباح الخير، فريق كسلا</span><h2>كل شيء تحت السيطرة.</h2><p>من هنا تحدّث البث، الجدول والمحتوى في دقائق.</p></div><div className="admin-welcome__signal"><span className="signal-dot" /><strong>{data.settings.streamStatus === 'live' ? 'البث مباشر' : 'البث متوقف'}</strong><small>{data.settings.streamUrl}</small></div></div><div className="stats-grid"><div className="stat-card"><span>حالة البث</span><strong>{data.settings.streamStatus === 'live' ? 'LIVE' : 'OFF'}</strong><small>يتم التحكم في الرابط أدناه</small></div><div className="stat-card"><span>البرامج المنشورة</span><strong>{data.programs.filter((item) => item.published).length}</strong><small>من أصل {data.programs.length} برامج</small></div><div className="stat-card"><span>الأخبار المنشورة</span><strong>{data.news.filter((item) => item.published).length}</strong><small>من أصل {data.news.length} أخبار</small></div><div className="stat-card"><span>مصدر البيانات</span><strong>{dataMode === 'firebase' ? 'FIREBASE' : 'DEMO'}</strong><small>{dataMode === 'firebase' ? 'متصل بـ Firestore' : 'محفوظ على هذا الجهاز'}</small></div></div><div className="admin-shortcuts"><button onClick={() => onNavigate('broadcast')}><Radio size={19} /><span><strong>تحديث رابط البث</strong><small>غيّر الرابط أو حالة LIVE</small></span><span>←</span></button><button onClick={() => onNavigate('programs')}><Settings2 size={19} /><span><strong>إضافة برنامج</strong><small>موعد، مقدم، موضوع وصورة</small></span><span>←</span></button><button onClick={() => onNavigate('news')}><Cloud size={19} /><span><strong>نشر خبر</strong><small>شارك آخر أخبار الإذاعة</small></span><span>←</span></button></div></> }
+function Overview({ onNavigate }: { onNavigate: (tab: 'broadcast' | 'programs' | 'news') => void }) { const { data, dataMode } = useApp(); return <><div className="admin-welcome"><div><span className="eyebrow">صباح الخير، فريق كسلا</span><h2>كل شيء تحت السيطرة.</h2><p>من هنا تحدّث البث، الجدول والمحتوى في دقائق.</p></div><div className="admin-welcome__signal"><span className="signal-dot" /><strong>{data.settings.streamStatus === 'live' ? 'البث مباشر' : 'البث متوقف'}</strong><small>{data.settings.streamUrl}</small></div></div><div className="stats-grid"><div className="stat-card"><span>حالة البث</span><strong>{data.settings.streamStatus === 'live' ? 'LIVE' : 'OFF'}</strong><small>يتم التحكم في الرابط أدناه</small></div><div className="stat-card"><span>البرامج المنشورة</span><strong>{data.programs.filter((item) => item.published).length}</strong><small>من أصل {data.programs.length} برامج</small></div><div className="stat-card"><span>الأخبار المنشورة</span><strong>{data.news.filter((item) => item.published).length}</strong><small>من أصل {data.news.length} أخبار</small></div><div className="stat-card"><span>مصدر البيانات</span><strong>{dataMode === 'firebase' ? 'سحابي' : 'محلي'}</strong><small>{dataMode === 'firebase' ? 'متصل بالخدمة السحابية' : 'محفوظ على هذا الجهاز'}</small></div></div><div className="admin-shortcuts"><button onClick={() => onNavigate('broadcast')}><Radio size={19} /><span><strong>تحديث رابط البث</strong><small>غيّر الرابط أو حالة LIVE</small></span><span>←</span></button><button onClick={() => onNavigate('programs')}><Settings2 size={19} /><span><strong>إضافة برنامج</strong><small>موعد، مقدم، موضوع وصورة</small></span><span>←</span></button><button onClick={() => onNavigate('news')}><Cloud size={19} /><span><strong>نشر خبر</strong><small>شارك آخر أخبار الإذاعة</small></span><span>←</span></button></div></> }
 
 function BroadcastSettings({ data, onSaved, saved }: { data: SiteSettings; onSaved: (settings: SiteSettings) => Promise<void>; saved: boolean }) {
   const [draft, setDraft] = useState(data)
@@ -154,7 +154,7 @@ function BroadcastSettings({ data, onSaved, saved }: { data: SiteSettings; onSav
 
   return <section className="admin-section">
     <div className="admin-section__heading">
-      <div><span className="eyebrow">البث والهوية</span><h2>إعدادات الموقع والبث</h2><p>هذه الصفحة تحفظ إعدادات المحطة والبث العامة فقط. بيانات التواصل ثابتة في contact.html.</p></div>
+      <div><span className="eyebrow">البث والهوية</span><h2>إعدادات الموقع والبث</h2><p>تتيح هذه الصفحة تحديث بيانات المحطة والبث، وتظل قنوات التواصل الرسمية منفصلة عن إعدادات البث.</p></div>
       {saved && <span className="saved-toast"><Check size={16} /> تم الحفظ</span>}
     </div>
     <div className="settings-panel">
@@ -169,7 +169,7 @@ function BroadcastSettings({ data, onSaved, saved }: { data: SiteSettings; onSav
         <label>العبارة التعريفية<input value={draft.tagline} onChange={(event) => change('tagline', event.target.value)} /></label>
         <label className="form-span-2">النبذة التعريفية<textarea rows={3} value={draft.description} onChange={(event) => change('description', event.target.value)} /></label>
       </div>
-      <div className="admin-info-callout"><AlertCircle size={18} /><div><strong>بيانات التواصل ثابتة</strong><p>لتعديل الهاتف أو البريد أو واتساب أو الموقع أو الروابط الاجتماعية، عدّل كائن CONTACT داخل contact.html فقط. لن تُحفظ هذه البيانات في Firestore.</p></div></div>
+      <div className="admin-info-callout"><AlertCircle size={18} /><div><strong>قنوات التواصل الرسمية</strong><p>تُعرض قنوات التواصل الرسمية بصورة منفصلة عن بيانات البث، ولا تتأثر بتحديث هذه الإعدادات.</p></div></div>
       <div className="form-actions"><button className="button button--primary" onClick={() => onSaved(draft)}><Save size={16} /> حفظ الإعدادات</button></div>
     </div>
     <div className="admin-info-callout"><AlertCircle size={18} /><div><strong>تنبيه مهم حول البث</strong><p>إيقاف هذا الزر يغيّر حالة العرض في الموقع ويوقف المشغل للمستمعين الجدد فقط. الإيقاف الفعلي للبث العام يتم من برنامج الإرسال أو لوحة Caster.fm.</p></div></div>

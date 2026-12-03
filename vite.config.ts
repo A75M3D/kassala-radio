@@ -14,6 +14,7 @@ export default defineConfig({
       input: {
         app: 'index.html',
         contact: 'contact.html',
+        developer: 'dev.html',
       },
     },
   },

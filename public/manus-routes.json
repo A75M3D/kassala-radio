@@ -6,6 +6,8 @@
     { "path": "/more", "title": "المزيد" },
     { "path": "/about", "title": "عن الإذاعة" },
     { "path": "/contact", "title": "تواصل معنا" },
-    { "path": "/admin", "title": "لوحة الإدارة" }
+    { "path": "/admin", "title": "لوحة الإدارة" },
+    { "path": "/contact.html", "title": "قنوات التواصل الرسمية" },
+    { "path": "/dev.html", "title": "الملف المهني للمطور" }
   ]
 }

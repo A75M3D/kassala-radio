@@ -6,12 +6,13 @@ import { StatusPill } from '../components/Brand'
 export function ProgramsPage() {
   const { data } = useApp()
   const programs = data.programs.filter((program) => program.published)
+  const todayLabel = new Intl.DateTimeFormat('ar-SD', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date())
 
   return <div className="container page-container">
     <section className="page-intro"><div><span className="eyebrow">الجدول الإذاعي</span><h1>برامجنا، <em>موعدك اليومي</em></h1><p>اختَر ما يناسبك، واعرف من يرافقك على الهواء ومتى يبدأ البرنامج.</p></div><StatusPill status={data.settings.streamStatus} /></section>
     <div className="programs-layout">
       <aside className="programs-aside">
-        <div className="aside-card"><CalendarDays size={22} /><strong>اليوم في كسلا</strong><span>30 نوفمبر 2026</span><small>يتغير الجدول باستمرار، تابع هذه الصفحة لمعرفة آخر التحديثات.</small></div>
+        <div className="aside-card"><CalendarDays size={22} /><strong>اليوم في كسلا</strong><span>{todayLabel}</span><small>يتغير الجدول باستمرار، تابع هذه الصفحة لمعرفة آخر التحديثات.</small></div>
         <div className="aside-card aside-card--dark"><Mic2 size={21} /><strong>هل لديك اقتراح؟</strong><span>صوتك يهمنا</span><Link to="/contact">تواصل معنا ←</Link></div>
       </aside>
       <div className="program-list">

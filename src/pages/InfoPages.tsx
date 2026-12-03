@@ -26,12 +26,12 @@ export function ContactPage() {
   const contactUrl = `${import.meta.env.BASE_URL}contact.html`
   return <div className="container page-container contact-page">
     <section className="page-intro">
-      <div><span className="eyebrow">نحن نسمعك</span><h1>تواصل <em>مع الإذاعة</em></h1><p>بيانات التواصل الرسمية موجودة في صفحة ثابتة مستقلة، حتى تبقى قابلة للتعديل من ملف واحد بدون الاعتماد على Firestore.</p></div>
+      <div><span className="eyebrow">نحن نسمعك</span><h1>تواصل <em>مع الإذاعة</em></h1><p>لرسائلكم واقتراحاتكم، تجدون هنا قنوات التواصل الرسمية لإذاعة وتلفزيون كسلا.</p></div>
       <Send size={40} className="page-intro__icon" />
     </section>
     <section className="contact-static-card">
       <div className="contact-static-card__icon"><Radio size={26} /></div>
-      <div><span className="eyebrow">CONTACT.HTML</span><h2>بيانات التواصل الرسمية</h2><p>الهاتف، البريد، واتساب، الموقع والروابط الاجتماعية محفوظة داخل ملف <b>contact.html</b> فقط.</p></div>
+      <div><span className="eyebrow">قنوات الإذاعة</span><h2>بيانات التواصل الرسمية</h2><p>العنوان وروابط الحسابات الاجتماعية الرسمية لإذاعة وتلفزيون كسلا.</p></div>
       <a className="button button--primary" href={contactUrl}>فتح صفحة التواصل <ExternalLink size={16} /></a>
     </section>
   </div>

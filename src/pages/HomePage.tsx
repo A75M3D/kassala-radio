@@ -1,4 +1,4 @@
-import { ArrowLeft, CalendarDays, Clock3, Headphones, Mic2, Newspaper, Pause, Play, Radio, Sparkles, UserRound } from 'lucide-react'
+import { ArrowLeft, CalendarDays, Clock3, FileDown, Headphones, MessageCircle, Mic2, Newspaper, Pause, Play, Radio, Sparkles, UserRound } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useApp } from '../app/AppContext'
 
@@ -61,8 +61,22 @@ export function HomePage() {
       </Link>
     </section>}
 
+    <section className="app-developer-spotlight" aria-label="الملف المهني لمطور التطبيق">
+      <img className="app-developer-spotlight__portrait" src={`${import.meta.env.BASE_URL}images/developer-ahmed.webp`} alt="صورة المهندس أحمد عبد الكريم" loading="lazy" decoding="async" />
+      <div className="app-developer-spotlight__copy">
+        <span className="eyebrow">المطور والمؤسس</span>
+        <h2 dir="ltr">ENG. AHMED ABDOELKREEM</h2>
+        <p dir="ltr">Web &amp; Application Developer · Founder &amp; CEO</p>
+        <small>مؤسس <b>Branzar.com</b> وتطبيق «سوقنا السوداني – Branzar» على Google Play.</small>
+      </div>
+      <div className="app-developer-spotlight__actions">
+        <a className="app-developer-spotlight__profile" href={`${import.meta.env.BASE_URL}dev.html`}><FileDown size={15} /> الملف المهني والسيرة</a>
+        <a className="app-developer-spotlight__whatsapp" href="https://wa.me/249924299798" target="_blank" rel="noopener noreferrer"><MessageCircle size={15} /> واتساب</a>
+      </div>
+    </section>
+
     <section className="app-contact-quick" aria-label="تواصل مع إذاعة كسلا">
-      <div className="app-contact-quick__copy"><Radio size={22} /><div><span className="eyebrow">نحن نسمعك</span><strong>بيانات التواصل الرسمية</strong><small>الهاتف والواتساب والبريد والروابط في contact.html</small></div></div>
+      <div className="app-contact-quick__copy"><Radio size={22} /><div><span className="eyebrow">نحن نسمعك</span><strong>قنوات التواصل الرسمية</strong><small>اكتشف الموقع والحسابات الاجتماعية لإذاعة كسلا.</small></div></div>
       <div className="app-contact-quick__actions"><Link to="/contact">فتح بيانات التواصل <ArrowLeft size={15} /></Link></div>
     </section>
   </div>

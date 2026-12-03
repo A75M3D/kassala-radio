@@ -235,10 +235,6 @@ button { border: 0; cursor: pointer; }
 .admin-login-card input:focus, .form-grid input:focus, .form-grid textarea:focus, .form-grid select:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(201,39,59,.08); }
 .admin-login-card input { direction: ltr; }
 .form-error { display: flex; align-items: center; gap: 6px; color: #a8172f; background: #fff0f2; border-radius: 8px; padding: 10px; font-size: 11px; }
-.demo-note { background: var(--blue); margin-top: 17px; border-radius: 9px; padding: 12px; font-size: 11px; }
-.demo-note span, .demo-note small { display: block; }
-.demo-note span { font-weight: 800; margin-bottom: 5px; }
-.demo-note small { color: var(--muted); line-height: 1.7; direction: ltr; text-align: left; }
 .back-to-site { display: block; text-align: center; color: var(--muted); font-size: 11px; margin-top: 27px; }
 .admin-page { background: #f7f8fa; min-height: calc(100vh - 115px); padding: 46px 0 90px; }
 .admin-topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 34px; }
@@ -562,6 +558,20 @@ button { border: 0; cursor: pointer; }
 .app-contact-quick__actions { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; }
 .app-contact-quick__actions a { min-height: 36px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; color: #24613c; background: #fff; border: 1px solid #d6eadc; border-radius: 10px; font-size: 10px; font-weight: 800; white-space: nowrap; }
 .app-contact-quick__actions a:first-child { color: #fff; background: #17a957; border-color: #17a957; }
+.app-developer-spotlight { margin-top: 23px; padding: 17px 18px; display: grid; grid-template-columns: 68px minmax(0,1fr) auto; align-items: center; gap: 15px; overflow: hidden; color: #fff; background: radial-gradient(circle at 0% 100%, rgba(201,39,59,.3), transparent 34%), linear-gradient(118deg,#142237,#263b55); border: 1px solid rgba(255,255,255,.08); border-radius: 19px; box-shadow: 0 13px 32px rgba(25,42,65,.1); }
+.app-developer-spotlight__portrait { width: 68px; height: 88px; display: block; object-fit: cover; object-position: center 20%; border: 2px solid rgba(255,255,255,.8); border-radius: 13px; background: #e9edf2; }
+.app-developer-spotlight__copy { min-width: 0; }
+.app-developer-spotlight__copy .eyebrow { color: #ffadb8; font-size: 9px; }
+.app-developer-spotlight__copy h2 { margin: 4px 0 3px; overflow: hidden; color: #fff; font-size: 13px; font-weight: 800; letter-spacing: -.02em; text-overflow: ellipsis; white-space: nowrap; }
+.app-developer-spotlight__copy p { margin: 0 0 4px; color: #d7e0eb; font-size: 9px; }
+.app-developer-spotlight__copy small { display: block; color: #b9c6d6; font-size: 9px; line-height: 1.7; }
+.app-developer-spotlight__actions { display: flex; flex-direction: column; gap: 7px; }
+.app-developer-spotlight__actions a { min-height: 36px; padding: 0 11px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid transparent; border-radius: 10px; font-size: 10px; font-weight: 800; white-space: nowrap; transition: background .18s ease, transform .18s ease; }
+.app-developer-spotlight__actions a:hover { transform: translateY(-1px); }
+.app-developer-spotlight__profile { color: #18283d; background: #fff; }
+.app-developer-spotlight__profile:hover { background: #f0f3f7; }
+.app-developer-spotlight__whatsapp { color: #fff; background: #139b58; }
+.app-developer-spotlight__whatsapp:hover { background: #10834b; }
 .more-contact-spotlight { margin: 16px 0; padding: 17px 19px; display: flex; align-items: center; justify-content: space-between; gap: 18px; background: linear-gradient(105deg, #f1fff5, #fff 75%); border: 1px solid #d7efdf; border-radius: 18px; }
 .more-contact-spotlight__identity { min-width: 0; display: flex; align-items: center; gap: 13px; }
 .more-contact-spotlight__identity > div { min-width: 0; display: grid; gap: 3px; }
@@ -585,6 +595,12 @@ button { border: 0; cursor: pointer; }
   .app-contact-quick, .more-contact-spotlight { align-items: stretch; flex-direction: column; }
   .app-contact-quick__actions, .more-contact-spotlight__actions { display: grid; grid-template-columns: 1fr 1fr; }
   .app-contact-quick__actions a, .more-contact-spotlight__actions a { padding-inline: 8px; }
+  .app-developer-spotlight { grid-template-columns: 58px minmax(0,1fr); gap: 11px; padding: 14px; }
+  .app-developer-spotlight__portrait { width: 58px; height: 76px; border-radius: 11px; }
+  .app-developer-spotlight__copy h2 { font-size: 11px; }
+  .app-developer-spotlight__copy p, .app-developer-spotlight__copy small { font-size: 8px; }
+  .app-developer-spotlight__actions { grid-column: 1 / -1; display: grid; grid-template-columns: 1.35fr .8fr; }
+  .app-developer-spotlight__actions a { min-width: 0; padding-inline: 6px; font-size: 9px; }
 }
 
 .contact-grid--public .contact-card .contact-location-link { width: fit-content; display: inline-flex; align-items: center; gap: 6px; margin-top: auto; color: #c9273b; font-weight: 800; }

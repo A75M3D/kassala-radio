@@ -19,11 +19,10 @@
       <a class="back" href="./">العودة إلى التطبيق ←</a>
     </header>
     <section class="hero">
-      <div><span class="eyebrow">قنواتنا الرسمية</span><h1>تواصل <em>معنا.</em></h1><p class="intro">رسالتك، اقتراحك، أو صوتك في برنامجنا القادم يبدأ من هنا. نرحب بتواصلك عبر القنوات المعتمدة أدناه.</p></div>
-      <aside class="hero-card"><strong>نحن نسمعك</strong><p>للتحديث لاحقًا، عدّل القيم الموجودة داخل كائن <b>CONTACT</b> في أعلى ملف contact.html.</p></aside>
+      <div><span class="eyebrow">قنواتنا الرسمية</span><h1>تواصل <em>معنا.</em></h1><p class="intro">يسعدنا استقبالكم من كسلا، ويمكنكم متابعة حسابات الإذاعة الرسمية أدناه.</p></div>
+      <aside class="hero-card"><strong>نحن نسمعك</strong><p>نستقبل رسائلكم ومقترحاتكم عبر قنواتنا الرسمية، ويسعدنا تواصلكم.</p></aside>
     </section>
     <section class="cards" aria-label="بيانات التواصل">
-      <!-- عدّل القيم الثابتة هنا فقط عند الحاجة -->
       <article class="card"><span class="icon">☎</span><span>الهاتف</span><strong dir="ltr" id="phoneValue"></strong><a id="phoneLink">اتصل بنا ←</a></article>
       <article class="card"><span class="icon">✉</span><span>البريد الإلكتروني</span><strong dir="ltr" id="emailValue"></strong><a id="emailLink">أرسل بريدًا ←</a></article>
       <article class="card"><span class="icon">◌</span><span>واتساب</span><strong dir="ltr" id="whatsappValue"></strong><a id="whatsappLink" target="_blank" rel="noopener noreferrer">راسلنا مباشرة ←</a></article>
@@ -31,31 +30,35 @@
       <article class="card"><span class="icon">f</span><span>Facebook</span><strong id="facebookValue"></strong><a id="facebookLink" target="_blank" rel="noopener noreferrer">تابعنا على Facebook ←</a></article>
       <article class="card"><span class="icon">▶</span><span>YouTube</span><strong id="youtubeValue"></strong><a id="youtubeLink" target="_blank" rel="noopener noreferrer">شاهدنا على YouTube ←</a></article>
     </section>
-    <footer><span>© <span id="year"></span> إذاعة وتلفزيون كسلا</span><span>صفحة تواصل ثابتة — contact.html</span></footer>
+    <footer><span>© <span id="year"></span> إذاعة وتلفزيون كسلا</span><span>قنوات التواصل الرسمية</span></footer>
   </main>
   <script>
-    // البيانات المدمجة الثابتة: غيّر النصوص والروابط هنا عند الحاجة.
     const CONTACT = {
-      phone: '+249 91 000 0000',
-      email: 'hello@kassala.radio',
-      whatsapp: '+249 91 000 0000',
+      phone: '',
+      email: '',
+      whatsapp: '',
       location: 'كسلا، السودان',
       facebook: 'https://facebook.com/kassalaradio',
       youtube: 'https://youtube.com/@kassalaradio'
     };
     const digits = CONTACT.whatsapp.replace(/\D/g, '');
-    document.getElementById('phoneValue').textContent = CONTACT.phone;
-    document.getElementById('phoneLink').href = 'tel:' + CONTACT.phone.replace(/[^\d+]/g, '');
-    document.getElementById('emailValue').textContent = CONTACT.email;
-    document.getElementById('emailLink').href = 'mailto:' + CONTACT.email;
-    document.getElementById('whatsappValue').textContent = CONTACT.whatsapp;
-    document.getElementById('whatsappLink').href = 'https://wa.me/' + digits;
-    document.getElementById('locationValue').textContent = CONTACT.location;
-    document.getElementById('locationLink').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(CONTACT.location);
-    document.getElementById('facebookValue').textContent = CONTACT.facebook.replace(/^https?:\/\//, '');
-    document.getElementById('facebookLink').href = CONTACT.facebook;
-    document.getElementById('youtubeValue').textContent = CONTACT.youtube.replace(/^https?:\/\//, '');
-    document.getElementById('youtubeLink').href = CONTACT.youtube;
+    const fields = {
+      phone: { value: CONTACT.phone, href: 'tel:' + CONTACT.phone.replace(/[^\d+]/g, '') },
+      email: { value: CONTACT.email, href: 'mailto:' + CONTACT.email },
+      whatsapp: { value: CONTACT.whatsapp, href: 'https://wa.me/' + digits },
+      location: { value: CONTACT.location, href: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(CONTACT.location) },
+      facebook: { value: CONTACT.facebook, href: CONTACT.facebook },
+      youtube: { value: CONTACT.youtube, href: CONTACT.youtube }
+    };
+    for (const [key, field] of Object.entries(fields)) {
+      const valueElement = document.getElementById(`${key}Value`);
+      if (!field.value) {
+        valueElement.closest('.card').remove();
+        continue;
+      }
+      valueElement.textContent = key === 'facebook' || key === 'youtube' ? field.value.replace(/^https?:\/\//, '') : field.value;
+      document.getElementById(`${key}Link`).href = field.href;
+    }
     document.getElementById('year').textContent = new Date().getFullYear();
   </script>
 </body>

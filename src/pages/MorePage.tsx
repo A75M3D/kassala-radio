@@ -28,7 +28,7 @@ export function MorePage() {
     <section className="more-contact-spotlight" aria-label="تواصل مباشرة مع إذاعة كسلا">
       <div className="more-contact-spotlight__identity">
         <Radio size={24} />
-        <div><span className="eyebrow">نحن نسمعك</span><h2>بيانات التواصل الرسمية</h2><p>الهاتف والواتساب والبريد والروابط الاجتماعية في contact.html</p></div>
+        <div><span className="eyebrow">نحن نسمعك</span><h2>بيانات التواصل الرسمية</h2><p>العنوان والحسابات الاجتماعية المعتمدة لإذاعة كسلا.</p></div>
       </div>
       <div className="more-contact-spotlight__actions">
         <Link to="/contact">كل بيانات التواصل <ChevronLeft size={16} /></Link>
