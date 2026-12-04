@@ -107,7 +107,7 @@ export function MainPlayer() {
       externalWindowRef.current = openedWindow
       setError(false)
       setIsPlaying(true)
-      updateMediaSession(data.settings.stationName, 'صفحة الإذاعة الخارجية', true)
+      updateMediaSession(data.settings.stationName, 'إذاعة كسلا', true)
       return
     }
     if (audio.src !== data.settings.streamUrl) audio.src = data.settings.streamUrl
@@ -121,7 +121,7 @@ export function MainPlayer() {
       externalWindowRef.current = null
       setError(false)
       setIsPlaying(false)
-      updateMediaSession(data.settings.stationName, 'صفحة الإذاعة الخارجية', false)
+      updateMediaSession(data.settings.stationName, 'إذاعة كسلا', false)
       return
     }
     const audio = audioRef.current
