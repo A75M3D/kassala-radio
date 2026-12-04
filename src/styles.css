@@ -658,3 +658,23 @@ button { border: 0; cursor: pointer; }
 @keyframes player-core-pulse { 0%, 100% { box-shadow: 0 0 0 4px rgba(201,39,59,.07), 0 8px 15px rgba(201,39,59,.24); } 50% { box-shadow: 0 0 0 8px rgba(201,39,59,.13), 0 10px 23px rgba(201,39,59,.34); } }
 @media (max-width: 680px) { .player-play-orbit { width: 63px; height: 63px; flex-basis: 63px; } .player-play-orbit > i { inset: 10px; } .player-play-orbit > i:nth-child(2) { inset: 6px; } .player-play-orbit > i:nth-child(3) { inset: 2px; } }
 @media (prefers-reduced-motion: reduce) { .player-play-orbit--active > i, .player-play-orbit--active .player-play { animation: none !important; } }
+
+/* Official Cloud Caster player */
+.caster-player-shell { position: fixed; z-index: 55; right: 28px; bottom: 22px; width: min(430px, calc(100vw - 56px)); overflow: hidden; color: #eef4fb; background: linear-gradient(145deg,#142237,#203852); border: 1px solid rgba(255,255,255,.14); border-radius: 18px; box-shadow: 0 18px 45px rgba(14,27,43,.28); }
+.caster-player-shell__heading { min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 13px; border-bottom: 1px solid rgba(255,255,255,.1); }
+.caster-player-shell__title { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.caster-player-shell__title > span:last-child { min-width: 0; display: grid; gap: 2px; }
+.caster-player-shell__title strong { overflow: hidden; color: #fff; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.caster-player-shell__title small { color: #aebdce; font-size: 9px; }
+.caster-player-shell__icon { width: 31px; height: 31px; display: grid; place-items: center; flex: 0 0 auto; color: #fff; background: #c9273b; border-radius: 10px; }
+.caster-player-shell__secure { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; color: #b9c8d8; font-size: 8px; font-weight: 800; }
+.caster-player-widget { min-height: 82px; padding: 7px 10px 9px; background: rgba(255,255,255,.04); }
+.caster-player-widget .cstrEmbed { width: 100%; min-height: 65px; }
+.caster-player-widget .cstrEmbed iframe { display: block; width: 100% !important; min-height: 65px; border: 0; border-radius: 10px; }
+.caster-player-widget .cstrEmbed > a { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.caster-player-widget__error { display: flex; align-items: center; gap: 6px; margin: 8px 4px 0; color: #ffccd2; font-size: 10px; line-height: 1.6; }
+@media (max-width: 700px) {
+  .caster-player-shell { right: 12px; bottom: calc(73px + env(safe-area-inset-bottom)); width: calc(100vw - 24px); max-width: 560px; border-radius: 16px; }
+  .caster-player-shell__heading { min-height: 47px; }
+  .caster-player-widget { padding-inline: 7px; }
+}

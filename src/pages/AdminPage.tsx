@@ -71,7 +71,7 @@ function BroadcastSettings({ data, onSaved, saved }: { data: SiteSettings; onSav
     <div className="settings-panel">
       <div className="form-section-title"><Radio size={18} /><span>مصدر البث</span></div>
       <div className="form-grid">
-        <label className="form-span-2">رابط البث المباشر<input value={draft.streamUrl} onChange={(event) => change('streamUrl', event.target.value)} placeholder="https://..." dir="ltr" /><small>رابط الصوت المباشر من Caster.fm أو مزود الاستضافة، وليس رابط لوحة التحكم.</small></label>
+        <label className="form-span-2">رابط البث المباشر<input value={draft.streamUrl} onChange={(event) => change('streamUrl', event.target.value)} placeholder="https://..." dir="ltr" /><small>يُستخدم للرابط الصوتي المباشر عند توفره. مشغل Cloud Caster الرسمي يعمل من المشغل المثبت أسفل الموقع.</small></label>
         <label>حالة البث<select value={draft.streamStatus} onChange={(event) => change('streamStatus', event.target.value)}><option value="live">على الهواء الآن</option><option value="offline">البث متوقف</option></select></label>
       </div>
       <div className="form-section-title"><Settings2 size={18} /><span>هوية المحطة</span></div>

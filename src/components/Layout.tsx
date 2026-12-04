@@ -1,7 +1,7 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { CalendarDays, Home, MoreHorizontal, Newspaper } from 'lucide-react'
 import { Brand } from './Brand'
-import { MainPlayer } from './Player'
+import { CloudCasterPlayer } from './CloudCasterPlayer'
 import { PwaInstallButton } from './PwaInstallButton'
 import { useApp } from '../app/AppContext'
 
@@ -51,7 +51,7 @@ export function Layout() {
       </main>
     </div>
 
-    <MainPlayer />
+    <CloudCasterPlayer />
     <AppNavigation mobile />
   </div>
 }

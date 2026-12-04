@@ -9,7 +9,7 @@ export function HomePage() {
   const nextProgram = publishedPrograms[1]
   const latestNews = data.news.find((item) => item.published)
 
-  const togglePlayback = () => document.querySelector<HTMLButtonElement>('.player-play')?.click()
+  const togglePlayback = () => document.getElementById('radio-player')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
 
   return <div className="app-page app-home">
     <section className="app-home__welcome">
@@ -33,9 +33,9 @@ export function HomePage() {
         <p>{liveProgram?.presenter ? `مع ${liveProgram.presenter}` : 'صوت كسلا يصل إليك أينما كنت'}</p>
         <div className="app-live-card__meta"><span><Headphones size={15} /> بث مباشر</span><span>FM / DIGITAL</span></div>
       </div>
-      <button className="app-live-play" type="button" onClick={togglePlayback} aria-label={isPlaying ? 'إيقاف البث' : 'استمع الآن'}>
+      <button className="app-live-play" type="button" onClick={togglePlayback} aria-label="فتح مشغل البث الرسمي">
         {isPlaying ? <Pause size={21} fill="currentColor" /> : <Play size={21} fill="currentColor" />}
-        <span>{isPlaying ? 'إيقاف' : 'استمع الآن'}</span>
+        <span>{isPlaying ? 'البث يعمل' : 'استمع الآن'}</span>
       </button>
     </section>
 
