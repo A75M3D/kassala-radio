@@ -6,7 +6,7 @@ const STORAGE_KEY = 'kassala-radio-data-v1'
 
 const normalizeStreamUrl = (streamUrl: string | undefined) => {
   const value = streamUrl?.trim()
-  if (!value || value === 'http://morcast.caster.fm:17124/MkNVe' || value === 'https://stream.zeno.fm/0r0xa792kwzuv' || value.includes('khartoumradio.radiostream123.com')) return RADIO_STREAM_URL
+  if (!value || value === 'http://morcast.caster.fm:17124/MkNVe' || value === 'https://stream.zeno.fm/0r0xa792kwzuv' || value.includes('khartoumradio.radiostream123.com') || value.includes('fdsfdsfdsf.radio12345.com')) return RADIO_STREAM_URL
   return value
 }
 

@@ -18,6 +18,11 @@ const getCurrentProgram = (programs: Program[], now = new Date()) => {
   return active ?? scheduledToday.find((program) => program.startTime > `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`) ?? programs.find((program) => program.published)
 }
 
+const isExternalRadioPage = (url: string) => {
+  try { return new URL(url).hostname.includes('radiostream123.com') }
+  catch { return false }
+}
+
 export function ListenerModal({ onClose, onSubmit }: { onClose: () => void; onSubmit: (name: string) => void }) {
   const [name, setName] = useState('')
   return <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }}>
@@ -49,6 +54,7 @@ export function MainPlayer() {
   const audioContextRef = useRef<AudioContext | null>(null)
   const sourceRef = useRef<MediaElementAudioSourceNode | null>(null)
   const frameRef = useRef<number | null>(null)
+  const externalWindowRef = useRef<Window | null>(null)
   const playRef = useRef<() => void>(() => undefined)
   const pauseRef = useRef<() => void>(() => undefined)
 
@@ -93,12 +99,31 @@ export function MainPlayer() {
     const audio = audioRef.current
     if (!audio || !data.settings.streamUrl) return
     if (!listenerName) setListenerName('مستمع')
+    if (isExternalRadioPage(data.settings.streamUrl)) {
+      const existingWindow = externalWindowRef.current
+      if (existingWindow && !existingWindow.closed) { existingWindow.focus(); setIsPlaying(true); return }
+      const openedWindow = window.open(data.settings.streamUrl, 'kassala-radio-player')
+      if (!openedWindow) { setError(true); setIsPlaying(false); return }
+      externalWindowRef.current = openedWindow
+      setError(false)
+      setIsPlaying(true)
+      updateMediaSession(data.settings.stationName, 'صفحة الإذاعة الخارجية', true)
+      return
+    }
     if (audio.src !== data.settings.streamUrl) audio.src = data.settings.streamUrl
     setError(false)
     void audio.play().then(() => { setIsPlaying(true); updateMediaSession(currentProgram?.title ?? data.settings.stationName, currentProgram?.presenter ?? 'بث مباشر من كسلا', true); startMeter() }).catch(() => { setError(true); setIsPlaying(false) })
   }
 
   const pause = () => {
+    if (isExternalRadioPage(data.settings.streamUrl)) {
+      externalWindowRef.current?.close()
+      externalWindowRef.current = null
+      setError(false)
+      setIsPlaying(false)
+      updateMediaSession(data.settings.stationName, 'صفحة الإذاعة الخارجية', false)
+      return
+    }
     const audio = audioRef.current
     if (!audio) return
     audio.pause()
@@ -112,7 +137,7 @@ export function MainPlayer() {
   pauseRef.current = pause
 
   useEffect(() => configureMediaSession({ onPlay: () => playRef.current(), onPause: () => pauseRef.current(), onStop: () => pauseRef.current() }), [])
-  useEffect(() => () => { stopMeter(); audioContextRef.current?.close().catch(() => undefined) }, [])
+  useEffect(() => () => { stopMeter(); externalWindowRef.current?.close(); audioContextRef.current?.close().catch(() => undefined) }, [])
   useEffect(() => { if (audioRef.current) audioRef.current.volume = volume }, [volume])
   useEffect(() => { if (audioRef.current) audioRef.current.muted = muted }, [muted])
 
@@ -122,6 +147,7 @@ export function MainPlayer() {
     window.setTimeout(() => {
       const audio = audioRef.current
       if (!audio) return
+      if (isExternalRadioPage(data.settings.streamUrl)) { play(); return }
       audio.src = data.settings.streamUrl
       audio.load()
       setError(false)
@@ -130,7 +156,7 @@ export function MainPlayer() {
   }
 
   return <>
-    <audio ref={audioRef} src={data.settings.streamUrl} preload="auto" playsInline onPlay={() => { setIsPlaying(true); updateMediaSession(currentProgram?.title ?? data.settings.stationName, currentProgram?.presenter ?? 'بث مباشر من كسلا', true); startMeter() }} onPause={() => { setIsPlaying(false); updateMediaSession(currentProgram?.title ?? data.settings.stationName, currentProgram?.presenter ?? 'بث مباشر من كسلا', false); stopMeter() }} onError={() => { setError(true); setIsPlaying(false); stopMeter() }} />
+    <audio ref={audioRef} src={isExternalRadioPage(data.settings.streamUrl) ? undefined : data.settings.streamUrl} preload="auto" playsInline onPlay={() => { setIsPlaying(true); updateMediaSession(currentProgram?.title ?? data.settings.stationName, currentProgram?.presenter ?? 'بث مباشر من كسلا', true); startMeter() }} onPause={() => { setIsPlaying(false); updateMediaSession(currentProgram?.title ?? data.settings.stationName, currentProgram?.presenter ?? 'بث مباشر من كسلا', false); stopMeter() }} onError={() => { setError(true); setIsPlaying(false); stopMeter() }} />
     <div className={`player-bar ${isPlaying ? 'player-bar--playing' : ''}`} aria-label="المشغل المصغّر">
       <div className="player-bar__inner">
         <div className="player-now" title={currentProgram ? `${currentProgram.title} — ${currentProgram.presenter}` : data.settings.stationName}><span className="player-now__icon"><RadioTower size={21} /></span><span><small>{currentProgram?.title ?? data.settings.stationName}</small><strong>{currentProgram?.presenter ? `مع ${currentProgram.presenter}` : (isPlaying ? 'أنت تستمع الآن' : 'البث المباشر')}</strong></span></div>

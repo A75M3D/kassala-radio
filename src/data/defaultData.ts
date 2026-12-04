@@ -1,6 +1,6 @@
 import type { AppData } from './models'
 
-export const RADIO_STREAM_URL = 'https://fdsfdsfdsf.radio12345.com/intro.mp3'
+export const RADIO_STREAM_URL = 'https://khartoumradio.radiostream123.com/'
 
 export const DEFAULT_DATA: AppData = {
   settings: {
