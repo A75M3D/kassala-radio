@@ -90,9 +90,9 @@ export function MainPlayer() {
   }
 
   const play = () => {
-    if (!listenerName) { setShowNameModal(true); return }
     const audio = audioRef.current
     if (!audio || !data.settings.streamUrl) return
+    if (!listenerName) setListenerName('مستمع')
     if (audio.src !== data.settings.streamUrl) audio.src = data.settings.streamUrl
     setError(false)
     void audio.play().then(() => { setIsPlaying(true); updateMediaSession(currentProgram?.title ?? data.settings.stationName, currentProgram?.presenter ?? 'بث مباشر من كسلا', true); startMeter() }).catch(() => { setError(true); setIsPlaying(false) })

@@ -1,8 +1,14 @@
 import type { AppData, NewsItem, Program, SiteSettings } from '../data/models'
-import { DEFAULT_DATA } from '../data/defaultData'
+import { DEFAULT_DATA, RADIO_STREAM_URL } from '../data/defaultData'
 import { firebaseEnabled as firebaseConfigured } from './firebaseConfig'
 
 const STORAGE_KEY = 'kassala-radio-data-v1'
+
+const normalizeStreamUrl = (streamUrl: string | undefined) => {
+  const value = streamUrl?.trim()
+  if (!value || value === 'http://morcast.caster.fm:17124/MkNVe' || value === 'https://stream.zeno.fm/0r0xa792kwzuv' || value.includes('khartoumradio.radiostream123.com')) return RADIO_STREAM_URL
+  return value
+}
 
 const readLocal = (): AppData => {
   try {
@@ -10,9 +16,7 @@ const readLocal = (): AppData => {
     if (!raw) return structuredClone(DEFAULT_DATA)
     const parsed = JSON.parse(raw) as Partial<AppData>
     const savedSettings = { ...DEFAULT_DATA.settings, ...(parsed.settings ?? {}) }
-    if (savedSettings.streamUrl === 'https://stream.zeno.fm/0r0xa792kwzuv') {
-      savedSettings.streamUrl = DEFAULT_DATA.settings.streamUrl
-    }
+    savedSettings.streamUrl = normalizeStreamUrl(savedSettings.streamUrl)
     return {
       settings: savedSettings,
       programs: parsed.programs?.length ? parsed.programs : DEFAULT_DATA.programs,
@@ -49,8 +53,10 @@ const readFirebase = async (): Promise<AppData> => {
     readContent('programs'),
     readContent('news'),
   ])
+  const firebaseSettings = { ...DEFAULT_DATA.settings, ...(settingsSnapshot.data() as Partial<SiteSettings> | undefined) }
+  firebaseSettings.streamUrl = normalizeStreamUrl(firebaseSettings.streamUrl)
   return {
-    settings: { ...DEFAULT_DATA.settings, ...(settingsSnapshot.data() as Partial<SiteSettings> | undefined) },
+    settings: firebaseSettings,
     programs: programsSnapshot.docs.length ? programsSnapshot.docs.map((item) => item.data() as Program) : DEFAULT_DATA.programs,
     news: newsSnapshot.docs.length ? newsSnapshot.docs.map((item) => item.data() as NewsItem) : DEFAULT_DATA.news,
   }
@@ -63,7 +69,11 @@ export const subscribeToSiteSettings = (onSettings: (settings: SiteSettings) => 
   void Promise.all([import('firebase/firestore'), import('./firebase')]).then(([{ doc, onSnapshot }, { firestore }]) => {
     if (cancelled || !firestore) return
     unsubscribe = onSnapshot(doc(firestore, 'settings', 'site'), (snapshot) => {
-      if (snapshot.exists()) onSettings({ ...DEFAULT_DATA.settings, ...(snapshot.data() as Partial<SiteSettings>) })
+      if (snapshot.exists()) {
+        const settings = { ...DEFAULT_DATA.settings, ...(snapshot.data() as Partial<SiteSettings>) }
+        settings.streamUrl = normalizeStreamUrl(settings.streamUrl)
+        onSettings(settings)
+      }
     }, (error) => console.warn('Live site settings sync failed.', error))
   }).catch((error) => console.warn('Could not start live site settings sync.', error))
   return () => {

@@ -1,12 +1,14 @@
 import type { AppData } from './models'
 
+export const RADIO_STREAM_URL = 'https://fdsfdsfdsf.radio12345.com/intro.mp3'
+
 export const DEFAULT_DATA: AppData = {
   settings: {
     stationName: 'إذاعة وتلفزيون كسلا',
     tagline: 'صوت كسلا… يصل إليك أينما كنت',
     description: 'من كسلا إلى العالم، نقدم صوتًا قريبًا من الناس، وبرامج تنقل الخبر والحكاية والموسيقى بروح سودانية أصيلة.',
     logoUrl: '/icons/radio-mark.svg',
-    streamUrl: 'http://morcast.caster.fm:17124/MkNVe',
+    streamUrl: RADIO_STREAM_URL,
     streamStatus: 'offline',
   },
   programs: [
