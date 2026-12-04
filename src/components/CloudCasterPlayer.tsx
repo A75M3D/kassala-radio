@@ -3,6 +3,7 @@ import { Headphones, Radio, ShieldCheck } from 'lucide-react'
 
 const EMBED_SCRIPT = 'https://cdn.cloud.caster.fm/widgets/embed.js'
 const FALLBACK_PUBLIC_TOKEN = '287cd409-f3d5-421f-80b6-d8a415ea6390'
+const FALLBACK_CHANNEL_ID = 'a3591256-e078-4bd3-beb7-db3b74f924a3'
 
 declare global {
   interface Window {
@@ -14,7 +15,7 @@ export function CloudCasterPlayer() {
   const [scriptError, setScriptError] = useState(false)
   const scriptRequested = useRef(false)
   const publicToken = String(import.meta.env.VITE_CASTER_PUBLIC_TOKEN || FALLBACK_PUBLIC_TOKEN)
-  const channelId = String(import.meta.env.VITE_CASTER_CHANNEL_ID || '')
+  const channelId = String(import.meta.env.VITE_CASTER_CHANNEL_ID || FALLBACK_CHANNEL_ID)
 
   useEffect(() => {
     const rescan = () => window.casterfmWidgetsRescan?.()
