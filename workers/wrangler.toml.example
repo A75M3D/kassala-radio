@@ -1,0 +1,12 @@
+name = "kassala-image-signer"
+main = "image-signer.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+FIREBASE_PROJECT_ID = "your-firebase-project-id"
+CLOUDINARY_CLOUD_NAME = "your-cloudinary-cloud-name"
+CLOUDINARY_API_KEY = "your-cloudinary-api-key"
+ALLOWED_ORIGIN = "https://your-github-user.github.io"
+
+# أضف السر من Cloudflare Secrets وليس داخل هذا الملف:
+# wrangler secret put CLOUDINARY_API_SECRET
