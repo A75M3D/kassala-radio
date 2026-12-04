@@ -668,7 +668,7 @@ button { border: 0; cursor: pointer; }
 .caster-player-shell__title small { color: #aebdce; font-size: 9px; }
 .caster-player-shell__icon { width: 31px; height: 31px; display: grid; place-items: center; flex: 0 0 auto; color: #fff; background: #c9273b; border-radius: 10px; }
 .caster-player-shell__secure { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; color: #b9c8d8; font-size: 8px; font-weight: 800; }
-.caster-player-widget { min-height: 82px; padding: 7px 10px 9px; background: rgba(255,255,255,.04); }
+.caster-player-widget { min-height: 82px; padding: 7px 10px 9px; background: #fff; }
 .caster-player-widget .cstrEmbed { width: 100%; min-height: 65px; }
 .caster-player-widget .cstrEmbed iframe { display: block; width: 100% !important; min-height: 65px; border: 0; border-radius: 10px; }
 .caster-player-widget .cstrEmbed > a { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

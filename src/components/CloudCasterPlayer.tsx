@@ -41,10 +41,10 @@ export function CloudCasterPlayer() {
     <div className="caster-player-widget">
       <div
         className="cstrEmbed"
-        data-type="streamPlayer"
+        data-type="newStreamPlayer"
         data-publicToken={publicToken}
-        data-theme="dark"
-        data-color="c9273b"
+        data-theme="light"
+        data-color="e81e4d"
         data-channelId={channelId}
         data-rendered="false"
       >
